@@ -87,7 +87,7 @@ export function MiniJanggiPreview({ className }: MiniJanggiPreviewProps) {
       style={{ width: "100%", height: "auto", display: "block" }}
     >
       <rect x="0" y="0" width={width} height={height} fill="var(--board)" rx="2" />
-      <g stroke="var(--board-line)" strokeWidth="0.5">
+      <g stroke="var(--board-line)" strokeWidth="0.5" strokeLinecap="square">
         {hLines}
         {vLines}
         {PALACE.map((p, i) => (
