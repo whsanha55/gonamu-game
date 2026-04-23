@@ -18,8 +18,17 @@
 - ✅ Next.js 스캐폴딩 — Next 16.2.4 + React 19 + Tailwind v4 + TS strict + Vitest, App Router, no src
 - ✅ §1 프로젝트 기반 — OKLCH 토큰 `app/globals.css` 이식, Pretendard(CDN `<link>`) + Inter/Fraunces(`next/font`), `lang="ko"` + 한국어 메타, `design/` eslint ignore, `typecheck/lint/test/dev` 모두 통과
 - ✅ §2 디자인 시스템 추출 — `components/ui/` 에 `Button`, `Chip`/`Dot`, `Logo`, `TopBar`, `AdSlot`, `Tweaks` 완료. `Tweaks` 는 `useSyncExternalStore` 기반 client-only, dev 모드 OR `?tweaks=1` 게이팅. `.btn`/`.input`/`.tweaks`/`.row .col .gap-*` 유틸도 `globals.css` 에 이식.
-- ✅ §3 `/` 랜딩 — Hero(오목 프리뷰) + Feature strip + 광고 + Game tiles(장기/오목/체스 SVG 프리뷰) + Footer. puppeteer smoke 3 뷰포트 (desktop 1440/tablet 768/mobile 375) × 11 assertion 통과.
+- ✅ §3 `/` 랜딩 — Hero(오목 프리뷰) + Feature strip + 광고 + Game tiles(장기/오목/체스 SVG 프리뷰) + Footer. puppeteer smoke 3 뷰포트 (desktop 1440/tablet 768/mobile 375) × 11 assertion + 가로 overflow 체크 33/33 통과. 스크린샷 `tmp/qa-landing/*.png` (gitignored).
 - ⬜ §3 `/play`, `/play/[game]/mode`, `/play/[game]/r/[code]` (랜딩 이후 라우트)
+
+### §3 `/` 작업 기록 (2026-04-23)
+
+- **미니 보드 프리뷰 전략**: §4 실제 인터랙티브 보드를 기다리지 않고 정적 SVG 3종(`MiniOmokPreview`/`MiniJanggiPreview`/`MiniChessPreview`)을 `components/landing/previews/` 에 격리. CSS 변수 기반이라 Tweaks 강조색 변경에도 반응.
+- **CTA HTML 유효성**: `<Link>` 안에 `<Button>` 넣으면 `<a><button>` 무효 HTML — CTA 는 전부 `<Link className="btn primary lg">...` 패턴의 styled anchor 로 통일.
+- **AdSlot `w` 시맨틱 수정**: 원래 고정 픽셀 → 모바일 overflow 원인이었음. `inline=true` 일 때만 정확한 픽셀, 기본은 `maxWidth` 로 동작하도록 수정 (`components/ui/AdSlot.tsx`).
+- **모바일 TopBar**: 햄버거 메뉴는 §8 으로 보류, 당장은 nav 아이템을 `hidden md:flex` / `hidden sm:flex` 컨테이너로 감싸 모바일에서 `시작하기 →` 만 노출.
+- **hero-title 반응형**: `clamp(32px, 6vw, 68px)` + `word-break: keep-all` — 375px 폭에서도 한글 헤드라인 overflow 없음.
+- **커밋 전략**: main 직작업 + 태스크당 `feat`/`fix` 커밋 (17 commits, brainstorming → writing-plans → subagent-driven 실행, 태스크마다 spec + quality 2단 리뷰).
 
 ---
 
@@ -181,6 +190,14 @@
 - 관전자 수 라이브 표시, 스포트라이트
 - 모바일 터치 제스처 (드래그, 긴 누르기 이동범위)
 - i18n (영문)
+
+**§3 리뷰에서 남긴 소소한 follow-up (우선순위 낮음):**
+
+- 사이트 공용 `<SiteHeader>` 추출 — 현재 TopBar 구성이 `app/page.tsx` 에 직접 있음. `/play`·대국 라우트 추가되면 중복 제거 필요.
+- `components/landing/index.ts` 배럴 — 현재는 deep path import (`@/components/landing/Hero`). §4 에서 mini 프리뷰를 재사용하고 싶어지면 고려.
+- Vitest 컴포넌트 테스트 인프라 (RTL + jsdom) — 현재는 puppeteer smoke 로 대체. 필요 시 별도 셋업.
+- `app/page.tsx` 수평 패딩 inline(`"12px 48px"`)  vs Tailwind(`px-12`) 혼용 정리.
+- 규칙·소개 버튼 `disabled` 또는 `title="준비 중"` 부여 (현재는 클릭해도 반응 없음).
 
 ---
 
