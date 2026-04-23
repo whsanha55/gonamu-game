@@ -34,3 +34,9 @@ coverage
 # editor
 *.log
 dist
+
+# claude code local state
+.claude/
+
+# qa artifacts
+tmp/

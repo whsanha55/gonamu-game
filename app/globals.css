@@ -1,26 +1,280 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: oklch(0.985 0.003 80);
+  --bg-2: oklch(0.965 0.004 80);
+  --bg-3: oklch(0.94 0.005 80);
+  --ink: oklch(0.18 0.008 60);
+  --ink-2: oklch(0.32 0.008 60);
+  --ink-3: oklch(0.55 0.008 60);
+  --line: oklch(0.88 0.006 70);
+  --line-2: oklch(0.92 0.005 70);
+  --accent: oklch(0.52 0.14 28);
+  --accent-ink: oklch(0.98 0.003 80);
+  --gold: oklch(0.72 0.09 75);
+  --board: oklch(0.86 0.055 75);
+  --board-2: oklch(0.82 0.06 70);
+  --board-line: oklch(0.35 0.02 60);
+  --han: oklch(0.42 0.14 28);
+  --cho: oklch(0.36 0.08 245);
+  --chess-dark: oklch(0.45 0.03 60);
+  --chess-light: oklch(0.93 0.01 80);
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+
+  --shadow-sm: 0 1px 2px rgba(20, 15, 10, 0.04), 0 1px 1px rgba(20, 15, 10, 0.03);
+  --shadow: 0 4px 14px rgba(20, 15, 10, 0.06), 0 1px 3px rgba(20, 15, 10, 0.04);
+  --shadow-lg: 0 24px 60px rgba(20, 15, 10, 0.14), 0 4px 12px rgba(20, 15, 10, 0.06);
+
+  --font-sans: 'Pretendard', var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-serif: var(--font-fraunces), 'Noto Serif KR', serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-gold: var(--gold);
+  --color-board: var(--board);
+  --color-board-2: var(--board-2);
+  --color-board-line: var(--board-line);
+  --color-han: var(--han);
+  --color-cho: var(--cho);
+  --color-chess-dark: var(--chess-dark);
+  --color-chess-light: var(--chess-light);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Utility */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+.serif {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+.caps {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 600;
+}
+.muted {
+  color: var(--ink-3);
+}
+.small {
+  font-size: 12px;
+}
+.strong {
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.gap-4 { gap: 4px; }
+.gap-6 { gap: 6px; }
+.gap-8 { gap: 8px; }
+.gap-10 { gap: 10px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+.gap-24 { gap: 24px; }
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--ink-3);
+  background: var(--bg-2);
+}
+.btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.btn.primary:hover {
+  background: var(--ink-2);
+}
+.btn.accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover {
+  background: var(--bg-2);
+  border-color: var(--line-2);
+}
+.btn.sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.btn.xs {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+.btn.lg {
+  padding: 14px 22px;
+  font-size: 15px;
+}
+.btn.block {
+  width: 100%;
+}
+
+/* Form */
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.input:focus {
+  border-color: var(--ink-2);
+}
+
+/* Tweaks panel */
+.tweaks {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  z-index: 9999;
+  min-width: 220px;
+}
+.tweaks h4 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.tweaks-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  gap: 12px;
+}
+.tweaks-row label {
+  font-weight: 500;
+}
+
+/* Chip + dot */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.chip.live {
+  background: oklch(0.95 0.04 28);
+  color: var(--accent);
+  border-color: oklch(0.88 0.06 28);
+}
+.chip.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dot.pulse {
+  animation: dc-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dc-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Hide ad slots when disabled via Tweaks */
+html.no-ads [data-ad-slot] {
+  display: none !important;
 }

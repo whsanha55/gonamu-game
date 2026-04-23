@@ -15,34 +15,38 @@
   - `legalMovesFrom(state, sq)` → UI에서 바로 하이라이트 연결 가능
   - Perft depth 1=31, depth 2=961 회귀 고정
 - ✅ 디자인 번들 통합 (`design/`) — handoff 원본 보존
-- ⬜ Next.js 프로젝트 **미스캐폴딩**
-- ⬜ UI 구현 전
+- ✅ Next.js 스캐폴딩 — Next 16.2.4 + React 19 + Tailwind v4 + TS strict + Vitest, App Router, no src
+- ✅ §1 프로젝트 기반 — OKLCH 토큰 `app/globals.css` 이식, Pretendard(CDN `<link>`) + Inter/Fraunces(`next/font`), `lang="ko"` + 한국어 메타, `design/` eslint ignore, `typecheck/lint/test/dev` 모두 통과
+- ✅ §2 디자인 시스템 추출 — `components/ui/` 에 `Button`, `Chip`/`Dot`, `Logo`, `TopBar`, `AdSlot`, `Tweaks` 완료. `Tweaks` 는 `useSyncExternalStore` 기반 client-only, dev 모드 OR `?tweaks=1` 게이팅. `.btn`/`.input`/`.tweaks`/`.row .col .gap-*` 유틸도 `globals.css` 에 이식.
+- ⬜ UI 구현 전 (§3 라우트부터)
 
 ---
 
 ## 1. 프로젝트 기반
 
-- [ ] `bun create next-app@latest` (App Router, TS, Tailwind, ESLint, no src dir)
-- [ ] `design/styles.css` 의 CSS 변수 전부 `app/globals.css` 로 이식 (OKLCH 토큰 그대로)
+- [x] `bun create next-app@latest` (App Router, TS, Tailwind v4, ESLint, no src dir) — Vitest까지 포함
+- [x] `design/styles.css` 의 CSS 변수 전부 `app/globals.css` 로 이식 (OKLCH 토큰 그대로)
   - `--bg`, `--bg-2`, `--bg-3`, `--ink`, `--ink-2`, `--ink-3`
   - `--line`, `--line-2`, `--accent`, `--accent-ink`, `--gold`
   - `--board`, `--board-2`, `--board-line`, `--han`, `--cho`, `--chess-dark`, `--chess-light`
   - `--radius`, `--radius-sm`, `--radius-lg`, shadow 3종
-- [ ] 폰트: Pretendard (CDN import 유지) + Inter/Fraunces (`next/font/google`)
-- [ ] **shadcn/ui 도입 여부 결정** — 디자인이 자체 버튼/칩 시스템 쓰므로 과할 수도. 일단 도입 안 함.
-- [ ] `tailwind.config.ts` — Pretendard fontFamily, OKLCH 컬러 브릿지
+- [x] 폰트: Pretendard (CDN `<link>` in `layout.tsx` — Tailwind v4와 `@import url()` 공존 불가) + Inter/Fraunces (`next/font/google`, `--font-inter` / `--font-fraunces`)
+- [x] **shadcn/ui 도입 여부 결정** — 도입 안 함. 디자인 자체 컴포넌트로 충분.
+- [x] ~~`tailwind.config.ts`~~ → **Tailwind v4 CSS-first**. `app/globals.css` 의 `@theme inline { ... }` 블록에 OKLCH 컬러/폰트 브릿지 완료 (`--color-bg`, `--color-accent`, `--color-han`, `--font-sans` 등).
+- [x] 공통 유틸 클래스(`.caps .muted .mono .serif .chip .dot.pulse` + `html.no-ads [data-ad-slot]`) `globals.css` 에 이식. `.btn` 은 §2에서 `<Button>` 컴포넌트로, 보드/채팅/Tweaks 스타일은 각 §에서 이식 예정.
+- [x] `eslint.config.mjs` — `design/**` ignore 추가 (UMD handoff 원본은 lint 대상 아님)
 
 ## 2. 디자인 시스템 추출 → `components/ui/`
 
 디자인 번들의 `variant-b.jsx` 공통 컴포넌트를 독립 파일로:
 
-- [ ] `<Button>` — variants `default | primary | accent | ghost` × sizes `xs | sm | md | lg`
-- [ ] `<Chip>` — 기본, `live` (pulse 애니메이션), `on`
-- [ ] `<Logo>` — 盤 아이콘 박스 + 고나무 워드마크
-- [ ] `<TopBar>` — 로고 + 네비 + 우측 슬롯
-- [ ] `<AdSlot>` — 줄무늬 placeholder, `data-ad-slot` 속성 (Tweaks 토글로 숨김)
-- [ ] `<Tweaks>` — 강조색 4종(점토/쪽빛/이끼/먹) + 광고 표시/숨김 (개발용, 프로덕션 숨김 고려)
-- [ ] 공통 유틸 클래스 (`.caps .muted .mono .chip .dot.pulse` 등)는 globals.css 로
+- [x] `<Button>` — variants `default | primary | accent | ghost` × sizes `xs | sm | md | lg` + `block`
+- [x] `<Chip>` (variant `default | live | on`, `mono` 옵션) + `<Dot>` (pulse 옵션)
+- [x] `<Logo>` — 盤 아이콘 박스 + 고나무 워드마크
+- [x] `<TopBar>` — 로고 + 네비 + 우측 슬롯
+- [x] `<AdSlot>` — 줄무늬 placeholder, `data-ad-slot` 속성 (Tweaks 토글로 숨김)
+- [x] `<Tweaks>` — 강조색 4종(점토/쪽빛/이끼/먹) + 광고 표시/숨김. `useSyncExternalStore` 로 SSR→CSR 일치, `?tweaks=1` 또는 `NODE_ENV==='development'` 일 때만 렌더. `app/layout.tsx` 에 전역 마운트.
+- [x] 공통 유틸 클래스 (`.caps .muted .mono .serif .chip .dot.pulse .row .col .gap-*` + `.btn` variants + `.input` + `.tweaks`)은 `app/globals.css` 로 이식.
 
 ## 3. 화면 구현 (App Router 라우트)
 
@@ -143,9 +147,9 @@
 
 ## 7. Tweaks / 테마 / 광고
 
-- [ ] 강조색 4종 (점토/쪽빛/이끼/먹) — 디자인에 이미 OKLCH 값 명시됨, 직접 `--accent` 변경
-- [ ] 광고 슬롯 표시/숨김: `<html class="no-ads">` 토글, `[data-ad-slot] { display: none }`
-- [ ] Tweaks 패널은 **프로덕션에서 숨김** (개발 모드 or `?tweaks=1` 쿼리)
+- [x] 강조색 4종 (점토/쪽빛/이끼/먹) — `components/ui/Tweaks.tsx` 에서 `--accent` 직접 덮어쓰기
+- [x] 광고 슬롯 표시/숨김: `html.no-ads [data-ad-slot] { display: none }` (`globals.css`) + Tweaks 토글
+- [x] Tweaks 패널은 **프로덕션에서 숨김** — `NODE_ENV==='development'` OR `?tweaks=1`
 - [ ] **Google AdSense 실제 연동은 배포 후 별도 작업** — 지금은 placeholder만
 
 ## 8. 반응형
