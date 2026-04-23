@@ -18,7 +18,8 @@
 - ✅ Next.js 스캐폴딩 — Next 16.2.4 + React 19 + Tailwind v4 + TS strict + Vitest, App Router, no src
 - ✅ §1 프로젝트 기반 — OKLCH 토큰 `app/globals.css` 이식, Pretendard(CDN `<link>`) + Inter/Fraunces(`next/font`), `lang="ko"` + 한국어 메타, `design/` eslint ignore, `typecheck/lint/test/dev` 모두 통과
 - ✅ §2 디자인 시스템 추출 — `components/ui/` 에 `Button`, `Chip`/`Dot`, `Logo`, `TopBar`, `AdSlot`, `Tweaks` 완료. `Tweaks` 는 `useSyncExternalStore` 기반 client-only, dev 모드 OR `?tweaks=1` 게이팅. `.btn`/`.input`/`.tweaks`/`.row .col .gap-*` 유틸도 `globals.css` 에 이식.
-- ⬜ UI 구현 전 (§3 라우트부터)
+- ✅ §3 `/` 랜딩 — Hero(오목 프리뷰) + Feature strip + 광고 + Game tiles(장기/오목/체스 SVG 프리뷰) + Footer. puppeteer smoke 3 뷰포트 (desktop 1440/tablet 768/mobile 375) × 11 assertion 통과.
+- ⬜ §3 `/play`, `/play/[game]/mode`, `/play/[game]/r/[code]` (랜딩 이후 라우트)
 
 ---
 
@@ -51,14 +52,14 @@
 ## 3. 화면 구현 (App Router 라우트)
 
 ### `/` — **랜딩**
-- [ ] Hero: "반상(盤上)에서 — 천천히, 한 수." (accent 컬러로 하이라이트)
-- [ ] 오른쪽 오목 미니 프리뷰 (작은 보드에 흑/백 몇 수)
-- [ ] CTA 두 개: "바로 두기" / "룸 만들고 초대"
-- [ ] 접속자 수 표시 (MVP는 하드코드, 나중에 실데이터)
-- [ ] Feature strip 4칸 (가입없음/4모드/채팅/3게임)
-- [ ] Leaderboard 광고 970×90
-- [ ] 게임 타일 3개 (장기/오목/체스, 각 미니 보드 프리뷰)
-- [ ] 푸터
+- [x] Hero: "반상(盤上)에서 — 천천히, 한 수." (accent 컬러로 하이라이트)
+- [x] 오른쪽 오목 미니 프리뷰 (작은 보드에 흑/백 몇 수)
+- [x] CTA 두 개: "바로 두기" / "룸 만들고 초대"
+- [x] 접속자 수 표시 (MVP는 하드코드, 나중에 실데이터)
+- [x] Feature strip 4칸 (가입없음/4모드/채팅/3게임)
+- [x] Leaderboard 광고 970×90
+- [x] 게임 타일 3개 (장기/오목/체스, 각 미니 보드 프리뷰)
+- [x] 푸터
 
 ### `/play` — **게임 선택** (디자인의 'Home')
 - [ ] 3열: 다크 사이드바(280) / 프리뷰 / 오른쪽 사이드(260)
