@@ -15,7 +15,6 @@ export function Hero() {
           <span style={{ color: "var(--accent)" }}>천천히, 한 수.</span>
         </h1>
         <p
-          className="muted"
           style={{
             fontSize: 17,
             lineHeight: 1.6,
