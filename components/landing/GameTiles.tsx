@@ -38,7 +38,8 @@ export function GameTiles() {
         {GAMES.map((g) => (
           <Link
             key={g.id}
-            href="/play"
+            href={`/play?game=${g.id}`}
+            aria-label={`${g.ko} 바로 두기`}
             className="group block overflow-hidden transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lg)]"
             style={{
               background: "#fff",
