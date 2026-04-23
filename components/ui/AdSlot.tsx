@@ -13,8 +13,9 @@ export function AdSlot({ label = "Google Ads", w, h, inline }: AdSlotProps) {
       "repeating-linear-gradient(135deg, var(--bg-2), var(--bg-2) 10px, var(--bg-3) 10px, var(--bg-3) 20px)",
     border: "1px dashed oklch(0.8 0.008 70)",
     borderRadius: 6,
-    flexShrink: 0,
-    width: w !== undefined ? w : inline ? undefined : "100%",
+    ...(inline
+      ? { width: w, flexShrink: 0 }
+      : { width: "100%", maxWidth: w }),
     ...(h !== undefined ? { height: h } : {}),
   };
 

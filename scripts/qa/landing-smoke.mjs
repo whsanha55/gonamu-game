@@ -46,6 +46,20 @@ try {
     } else {
       console.log(`[${vp.name}] all ${ASSERTIONS.length} assertions passed`);
     }
+
+    const overflow = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+    }));
+    if (overflow.scroll > overflow.client) {
+      console.error(
+        `[${vp.name}] horizontal overflow: scrollWidth=${overflow.scroll} > clientWidth=${overflow.client}`,
+      );
+      process.exitCode = 1;
+    } else {
+      console.log(`[${vp.name}] no horizontal overflow (${overflow.scroll}px ≤ ${overflow.client}px)`);
+    }
+
     if (consoleErrors.length) {
       console.error(`[${vp.name}] console errors:`, consoleErrors);
       process.exitCode = 1;

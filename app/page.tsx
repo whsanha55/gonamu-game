@@ -14,15 +14,19 @@ export default function HomePage() {
       <TopBar
         right={
           <>
-            <Button size="sm" variant="ghost">규칙</Button>
-            <Button size="sm" variant="ghost">소개</Button>
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button size="sm" variant="ghost">규칙</Button>
+              <Button size="sm" variant="ghost">소개</Button>
+            </div>
             <Link href="/play" className="btn sm primary">시작하기 →</Link>
           </>
         }
       >
-        <Link href="/" aria-current="page" className="btn xs ghost" style={{ color: "var(--ink)" }}>홈</Link>
-        <Link href="/play" className="btn xs ghost">게임</Link>
-        <Link href="/play" className="btn xs ghost">관전</Link>
+        <div className="hidden items-center gap-1 md:flex">
+          <Link href="/" aria-current="page" className="btn xs ghost" style={{ color: "var(--ink)" }}>홈</Link>
+          <Link href="/play" className="btn xs ghost">게임</Link>
+          <Link href="/play" className="btn xs ghost">관전</Link>
+        </div>
       </TopBar>
 
       <main className="flex-1">
