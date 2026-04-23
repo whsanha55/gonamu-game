@@ -14,9 +14,8 @@ export function AdSlot({ label = "Google Ads", w, h, inline }: AdSlotProps) {
     border: "1px dashed oklch(0.8 0.008 70)",
     borderRadius: 6,
     flexShrink: 0,
-    ...(w !== undefined ? { width: w } : {}),
+    width: w !== undefined ? w : inline ? undefined : "100%",
     ...(h !== undefined ? { height: h } : {}),
-    ...(inline ? {} : { width: "100%" }),
   };
 
   const dimensions = w !== undefined && h !== undefined ? `${w}×${h}` : "responsive";

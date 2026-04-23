@@ -20,7 +20,7 @@ export default function HomePage() {
           </>
         }
       >
-        <Link href="/" className="btn xs ghost" style={{ color: "var(--ink)" }}>홈</Link>
+        <Link href="/" aria-current="page" className="btn xs ghost" style={{ color: "var(--ink)" }}>홈</Link>
         <Link href="/play" className="btn xs ghost">게임</Link>
         <Link href="/play" className="btn xs ghost">관전</Link>
       </TopBar>
