@@ -17,14 +17,15 @@
 |---|---|
 | 장기 룰 엔진 | ✅ 완성 (59 테스트 통과, TypeScript strict) |
 | 디자인 번들 (Variant B · Board-forward) | ✅ `design/` 통합 |
-| Next.js 16 스캐폴딩 | ✅ 완료 (빌드 성공 확인) |
-| 디자인 토큰 이식 | ⬜ 다음 작업 |
-| UI 화면 구현 | ⬜ |
-| 오목·체스 룰 엔진 | ⬜ |
-| WebSocket 방 관리 | ⬜ |
+| Next.js 16 스캐폴딩 + 디자인 토큰 이식 | ✅ 완료 |
+| 디자인 시스템 추출 (`components/ui/`) | ✅ 완료 |
+| `/` 랜딩 페이지 | ✅ 완료 |
+| `/play`·모드·대국 라우트 | 🟨 진행 예정 |
+| 오목·체스 룰 엔진 + 보드 UI | ⬜ |
+| WebSocket 방 관리 + 친구 모드 + 채팅 | ⬜ |
 | Vercel 배포 | ⬜ |
 
-상세는 [`TODO.md`](./TODO.md) 참고.
+상세 작업은 [GitHub Issues](https://github.com/whsanha55/gonamu-game/issues) 참고.
 
 ## 기술 스택
 
@@ -60,7 +61,9 @@ bun run build
 ```
 gonamu-game/
 ├── app/                    Next.js App Router (layout, page, globals.css)
-├── public/                 정적 자산
+├── components/
+│   ├── ui/                 디자인 시스템 (Button · Chip · TopBar · AdSlot · Tweaks · Logo)
+│   └── landing/            랜딩 섹션 (Hero · FeatureStrip · GameTiles · Footer + 미니 보드 프리뷰)
 ├── lib/
 │   └── janggi/             장기 룰 엔진 — types/board/moves/game
 │       ├── index.ts
@@ -75,9 +78,10 @@ gonamu-game/
 │   ├── variant-b.jsx       4 스크린 (landing/home/room/gameroom)
 │   ├── game-logic.jsx      OmokBoard · ChessBoard · JanggiBoard · ChatPanel
 │   └── HANDOFF_README.md   Claude Design 번들 설명
-├── DESIGN.md               원본 설계 문서 (범위 확장 전)
-└── TODO.md                 구현 로드맵
+└── DESIGN.md               원본 설계 문서 (범위 확장 전)
 ```
+
+남은 구현 작업은 [GitHub Issues](https://github.com/whsanha55/gonamu-game/issues) 로 관리합니다.
 
 ## 장기 룰 엔진 하이라이트
 
@@ -112,5 +116,5 @@ console.log(encodeMove(moves[0])); // "a3a4"
 ## 참고
 
 - [`DESIGN.md`](./DESIGN.md) — 룰 엔진·WebSocket·방 관리 등 아키텍처 결정 기록
-- [`TODO.md`](./TODO.md) — 남은 구현 작업 로드맵
+- [GitHub Issues](https://github.com/whsanha55/gonamu-game/issues) — 남은 구현 작업
 - [`design/HANDOFF_README.md`](./design/HANDOFF_README.md) — 디자인 번들 해석 가이드
