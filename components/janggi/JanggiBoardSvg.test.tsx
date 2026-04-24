@@ -1,0 +1,68 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
+import { JanggiBoardSvg } from "./JanggiBoardSvg";
+import { initialBoard } from "@/lib/janggi/board";
+
+describe("JanggiBoardSvg", () => {
+  it("9*10 = 90개의 클릭 타겟을 렌더한다", () => {
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="cho"
+        selectedSquare={null}
+        legalMoves={[]}
+        onSquareClick={() => {}}
+      />,
+    );
+    expect(container.querySelectorAll('[data-square]').length).toBeGreaterThanOrEqual(90);
+  });
+
+  it("빈 칸 클릭 시 원본 Square 좌표를 전달 (viewpoint=han 이어도 원본 좌표)", () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="han"
+        selectedSquare={null}
+        legalMoves={[]}
+        onSquareClick={onClick}
+      />,
+    );
+    const cell = container.querySelector('rect[data-square="4-5"]');
+    expect(cell).not.toBeNull();
+    fireEvent.click(cell!);
+    expect(onClick).toHaveBeenCalledWith({ file: 4, rank: 5 });
+  });
+
+  it("disabled=true 면 클릭 무시", () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="cho"
+        disabled
+        selectedSquare={null}
+        legalMoves={[]}
+        onSquareClick={onClick}
+      />,
+    );
+    const cell = container.querySelector('rect[data-square="0-3"]');
+    fireEvent.click(cell!);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("legalMoves 에 포함된 빈 칸에는 'move dot' 하이라이트가 달린다", () => {
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="cho"
+        selectedSquare={{ file: 0, rank: 3 }}
+        legalMoves={[{ from: { file: 0, rank: 3 }, to: { file: 0, rank: 4 } }]}
+        onSquareClick={() => {}}
+      />,
+    );
+    expect(
+      container.querySelector('[data-highlight="move"][data-square="0-4"]'),
+    ).not.toBeNull();
+  });
+});
