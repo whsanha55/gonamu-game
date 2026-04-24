@@ -40,3 +40,7 @@ dist
 
 # qa artifacts
 tmp/
+.gstack/
+
+# IDE
+.idea/
