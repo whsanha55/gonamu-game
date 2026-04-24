@@ -27,7 +27,7 @@ export function PieceView({ piece, size, variant = "board" }: PieceViewProps) {
   const fontSize = variant === "captured" ? s * 0.9 : s * 0.72;
 
   return (
-    <g>
+    <g pointerEvents="none">
       {showBg && (
         <>
           <circle cx={0} cy={0} r={r - 1} fill={bg} />

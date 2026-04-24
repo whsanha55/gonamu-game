@@ -51,6 +51,39 @@ describe("JanggiBoardSvg", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("기물이 있는 칸을 클릭해도 onSquareClick 이 호출된다 (기물이 히트박스를 가리지 않음)", () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="cho"
+        selectedSquare={null}
+        legalMoves={[]}
+        onSquareClick={onClick}
+      />,
+    );
+    // 초 측 차: (0, 9) — 기물이 놓인 칸
+    const cell = container.querySelector('rect[data-square="0-9"]');
+    expect(cell).not.toBeNull();
+    fireEvent.click(cell!);
+    expect(onClick).toHaveBeenCalledWith({ file: 0, rank: 9 });
+  });
+
+  it("PieceView 렌더 트리는 pointer-events: none 이 걸려 있다", () => {
+    const { container } = render(
+      <JanggiBoardSvg
+        board={initialBoard()}
+        viewpoint="cho"
+        selectedSquare={null}
+        legalMoves={[]}
+        onSquareClick={() => {}}
+      />,
+    );
+    // 기물을 담고 있는 내부 <g pointer-events="none"> 이 최소 1개 존재
+    const pieceGroups = container.querySelectorAll('g[pointer-events="none"]');
+    expect(pieceGroups.length).toBeGreaterThan(0);
+  });
+
   it("legalMoves 에 포함된 빈 칸에는 'move dot' 하이라이트가 달린다", () => {
     const { container } = render(
       <JanggiBoardSvg
