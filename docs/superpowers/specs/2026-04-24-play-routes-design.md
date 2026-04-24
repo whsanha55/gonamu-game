@@ -38,8 +38,9 @@ export interface GameConfig {
   name: string           // '장기'
   nameEn: string         // 'janggi'
   description: string
-  preview: ComponentType  // MiniXxxPreview 컴포넌트
-  boardSize: number       // 보드 크기 (장기 9, 오목 15, 체스 8)
+  preview: React.ComponentType  // MiniXxxPreview 컴포넌트
+  boardCols: number       // 보드 열 수 (장기 9, 오목 15, 체스 8)
+  boardRows: number       // 보드 행 수 (장기 10, 오목 15, 체스 8)
 }
 
 export const GAMES: Record<GameId, GameConfig> = { ... }
