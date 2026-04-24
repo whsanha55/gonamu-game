@@ -33,12 +33,16 @@ app/play/
 ```ts
 export type GameId = 'janggi' | 'omok' | 'chess'
 
+export interface PreviewProps {
+  className?: string
+}
+
 export interface GameConfig {
   id: GameId
   name: string           // '장기'
   nameEn: string         // 'janggi'
   description: string
-  preview: React.ComponentType  // MiniXxxPreview 컴포넌트
+  preview: React.ComponentType<PreviewProps>  // MiniXxxPreview 컴포넌트
   boardCols: number       // 보드 열 수 (장기 9, 오목 15, 체스 8)
   boardRows: number       // 보드 행 수 (장기 10, 오목 15, 체스 8)
 }
@@ -100,6 +104,7 @@ components/play/
   GameBoard.tsx
   MoveLog.tsx
   ChatPanel.tsx
+  RoomClient.tsx        → 대국 페이지 클라이언트 래퍼 (서버 page.tsx에서 호출)
 
 app/play/
   layout.tsx
@@ -119,7 +124,8 @@ app/play/
 | `layout.tsx` | 서버 | 정적 TopBar + children |
 | `/play/page.tsx` | 클라이언트 (`'use client'`) | 게임 선택 상태 |
 | `[game]/mode/page.tsx` | 클라이언트 | 모드 선택 상태 |
-| `[game]/room/[code]/page.tsx` | 서버 + 클라이언트 | params 검증 서버, UI 클라이언트 |
+| `[game]/room/[code]/page.tsx` | 서버 | params 검증 후 `RoomClient`에 props 전달 |
+| `RoomClient` | 클라이언트 (`'use client'`) | PlayerPanel + GameBoard + MoveLog + ChatPanel 조합 |
 | `AdSlot` | 서버 | 정적 |
 | 나머지 play 컴포넌트 | 클라이언트 | 인터랙션 |
 
