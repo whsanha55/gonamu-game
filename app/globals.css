@@ -17,6 +17,10 @@
   --board-line: oklch(0.35 0.02 60);
   --han: oklch(0.42 0.14 28);
   --cho: oklch(0.36 0.08 245);
+  --highlight-move: #7bed9f;
+  --highlight-capture: #e74c3c;
+  --check-ring: #e74c3c;
+  --select: oklch(0.82 0.16 85);
   --chess-dark: oklch(0.45 0.03 60);
   --chess-light: oklch(0.93 0.01 80);
 
@@ -50,6 +54,10 @@
   --color-board-line: var(--board-line);
   --color-han: var(--han);
   --color-cho: var(--cho);
+  --color-highlight-move: var(--highlight-move);
+  --color-highlight-capture: var(--highlight-capture);
+  --color-check-ring: var(--check-ring);
+  --color-select: var(--select);
   --color-chess-dark: var(--chess-dark);
   --color-chess-light: var(--chess-light);
   --font-sans: var(--font-sans);
@@ -288,4 +296,12 @@ html.no-ads [data-ad-slot] {
   text-wrap: balance;
   margin: 0;
   word-break: keep-all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .janggi-anim,
+  .janggi-anim * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
