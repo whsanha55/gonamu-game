@@ -19,16 +19,21 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10",
+    "@testing-library/react": "^16",
     "@types/bun": "latest",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
+    "jsdom": "^25",
     "puppeteer": "^24.42.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^2.1.0"
+    "vite-tsconfig-paths": "^5",
+    "vitest": "^2.1.0",
+    "zustand": "^5"
   },
   "ignoreScripts": [
     "sharp",

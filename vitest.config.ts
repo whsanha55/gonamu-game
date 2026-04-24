@@ -5,6 +5,14 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     globals: true,
-    include: ["lib/**/*.test.ts"],
+    environment: "jsdom",
+    setupFiles: ["./test/setup.ts"],
+    include: [
+      "lib/**/*.test.ts",
+      "hooks/**/*.test.ts",
+      "hooks/**/*.test.tsx",
+      "components/**/*.test.ts",
+      "components/**/*.test.tsx",
+    ],
   },
 });
