@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -32,6 +32,22 @@ export function __resetBoardMode(): void {
   useBoardModeStore.setState({ mode: "auto" });
 }
 
+function subscribeDesktop(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mql = window.matchMedia(DESKTOP_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+
+function getDesktopSnapshot(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+function getDesktopServerSnapshot(): boolean {
+  return true;
+}
+
 export interface UseBoardModeReturn {
   mode: BoardMode;
   effective: EffectiveBoardMode;
@@ -41,20 +57,11 @@ export interface UseBoardModeReturn {
 export function useBoardMode(): UseBoardModeReturn {
   const mode = useBoardModeStore((s) => s.mode);
   const setMode = useBoardModeStore((s) => s.setMode);
-
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
-    return window.matchMedia(DESKTOP_QUERY).matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mql = window.matchMedia(DESKTOP_QUERY);
-    const listener = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    mql.addEventListener("change", listener);
-    setIsDesktop(mql.matches);
-    return () => mql.removeEventListener("change", listener);
-  }, []);
+  const isDesktop = useSyncExternalStore(
+    subscribeDesktop,
+    getDesktopSnapshot,
+    getDesktopServerSnapshot,
+  );
 
   const effective: EffectiveBoardMode =
     mode === "auto" ? (isDesktop ? "dual" : "single-rotate") : mode;
