@@ -1,5 +1,5 @@
-import { FILES, RANKS } from "./board.js";
-import type { Side, Square } from "./types.js";
+import { FILES, RANKS } from "./board";
+import type { Side, Square } from "./types";
 
 export interface ViewCoord {
   viewFile: number;

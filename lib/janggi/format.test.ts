@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { formatMoveForDisplay } from "./format.js";
-import type { Move, Piece } from "./types.js";
+import { formatMoveForDisplay } from "./format";
+import type { Move, Piece } from "./types";
 
 describe("formatMoveForDisplay", () => {
   it("한 측 차의 이동을 '車 a0→a1'로 포맷한다", () => {

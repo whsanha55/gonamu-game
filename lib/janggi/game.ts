@@ -4,12 +4,12 @@ import {
   opposite,
   pieceAt,
   sameSquare,
-} from "./board.js";
+} from "./board";
 import {
   allPseudoMoves,
   isInCheck,
   pseudoMovesFor,
-} from "./moves.js";
+} from "./moves";
 import type {
   Board,
   GameState,
@@ -18,8 +18,8 @@ import type {
   Setup,
   Side,
   Square,
-} from "./types.js";
-import { DEFAULT_SETUP } from "./types.js";
+} from "./types";
+import { DEFAULT_SETUP } from "./types";
 
 export function newGame(setup: Setup = DEFAULT_SETUP): GameState {
   return {
@@ -170,6 +170,6 @@ export {
   setPiece,
   boardToAscii,
   fromAscii,
-} from "./board.js";
-export { isInCheck, findKing, squareAttackedBy } from "./moves.js";
+} from "./board";
+export { isInCheck, findKing, squareAttackedBy } from "./moves";
 export type { Board, GameState, Move, Piece, Setup, Side, Square };

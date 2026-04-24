@@ -1,6 +1,6 @@
-import { BOARD_SIZE, FILES, sq } from "./board.js";
-import type { Board, GameState, Move, Piece, PieceType, Side, Square, Setup } from "./types.js";
-import { DEFAULT_SETUP } from "./types.js";
+import { BOARD_SIZE, FILES, sq } from "./board";
+import type { Board, GameState, Move, Piece, PieceType, Side, Square, Setup } from "./types";
+import { DEFAULT_SETUP } from "./types";
 
 type Spec = Readonly<{ type: PieceType; side: Side; at: [number, number] }>;
 

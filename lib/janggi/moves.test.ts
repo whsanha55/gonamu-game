@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { pseudoMovesFor, isInCheck, findKing } from "./moves.js";
-import { hasMove, makeBoard, moveCount, piece, S } from "./test-utils.js";
-import { pieceAt } from "./board.js";
+import { pseudoMovesFor, isInCheck, findKing } from "./moves";
+import { hasMove, makeBoard, moveCount, piece, S } from "./test-utils";
+import { pieceAt } from "./board";
 
 describe("차(chariot)", () => {
   it("빈 보드 중앙에서 17개 수 (가로 8 + 세로 9)", () => {

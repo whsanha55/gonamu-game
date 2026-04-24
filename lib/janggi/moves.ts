@@ -11,8 +11,8 @@ import {
   pieceAt,
   sameSquare,
   sq,
-} from "./board.js";
-import type { Board, Move, Piece, Side, Square } from "./types.js";
+} from "./board";
+import type { Board, Move, Piece, Side, Square } from "./types";
 
 type Dir = readonly [number, number];
 

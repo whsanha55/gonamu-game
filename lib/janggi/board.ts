@@ -1,5 +1,5 @@
-import type { Board, Chim, Piece, Setup, Side, Square } from "./types.js";
-import { DEFAULT_SETUP } from "./types.js";
+import type { Board, Chim, Piece, Setup, Side, Square } from "./types";
+import { DEFAULT_SETUP } from "./types";
 
 export const FILES = 9;
 export const RANKS = 10;

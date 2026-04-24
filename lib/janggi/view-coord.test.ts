@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toViewCoord, fromViewCoord } from "./view-coord.js";
+import { toViewCoord, fromViewCoord } from "./view-coord";
 
 describe("toViewCoord", () => {
   it("cho 시점: 원본 좌표 그대로 (아래가 cho)", () => {

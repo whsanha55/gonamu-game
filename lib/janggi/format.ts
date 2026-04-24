@@ -1,5 +1,5 @@
-import { fileToChar } from "./game.js";
-import type { Move, Piece, PieceType, Side } from "./types.js";
+import { fileToChar } from "./game";
+import type { Move, Piece, PieceType, Side } from "./types";
 
 export const PIECE_GLYPH = {
   han: {
