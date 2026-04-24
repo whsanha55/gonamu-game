@@ -1,10 +1,16 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useJanggiGame } from "@/hooks/useJanggiGame";
 import type { Outcome } from "@/lib/janggi/types";
 import { BoardLayoutSwitch } from "./BoardLayoutSwitch";
 import { FormationSelector } from "./FormationSelector";
 import { MoveList } from "./MoveList";
+
+export interface JanggiBoardGameProps {
+  /** 오른쪽 사이드바 하단에 끼워 넣을 슬롯 (보통 ChatPanel). */
+  chatSlot?: ReactNode;
+}
 
 function outcomeBanner(o: Outcome): string {
   const w = o.winner === "han" ? "한" : "초";
@@ -13,15 +19,17 @@ function outcomeBanner(o: Outcome): string {
   return `${w} 승 — ${k}`;
 }
 
-export function JanggiBoardGame() {
+export function JanggiBoardGame({ chatSlot }: JanggiBoardGameProps = {}) {
   const g = useJanggiGame();
 
   if (g.phase === "formation-first" || g.phase === "formation-second") {
     return (
-      <FormationSelector
-        side={g.phase === "formation-first" ? "han" : "cho"}
-        onSelect={g.selectFormation}
-      />
+      <div className="janggi-room-formation">
+        <FormationSelector
+          side={g.phase === "formation-first" ? "han" : "cho"}
+          onSelect={g.selectFormation}
+        />
+      </div>
     );
   }
 
@@ -29,24 +37,8 @@ export function JanggiBoardGame() {
   const state = g.state;
 
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 320px",
-        gap: 16,
-        height: "100%",
-        overflow: "hidden",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-          padding: 12,
-          overflow: "auto",
-        }}
-      >
+    <div className="janggi-room-body">
+      <main className="janggi-room-main">
         {state.outcome && (
           <div
             role="status"
@@ -76,14 +68,12 @@ export function JanggiBoardGame() {
           onResign={g.resignCurrent}
           onRestart={g.restart}
         />
-      </div>
-      <aside
-        style={{
-          borderLeft: "1px solid var(--line-2)",
-          overflow: "hidden",
-        }}
-      >
-        <MoveList state={state} />
+      </main>
+      <aside className="janggi-room-aside">
+        <div className="janggi-room-aside-movelist">
+          <MoveList state={state} />
+        </div>
+        {chatSlot && <div className="janggi-room-aside-chat">{chatSlot}</div>}
       </aside>
     </div>
   );

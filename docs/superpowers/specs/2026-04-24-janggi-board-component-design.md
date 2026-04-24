@@ -128,8 +128,8 @@ selectedSquare !== null
 
 ```
 ┌──────────────────────────┬──────────────────────────┐
-│ PlayerBar (한)           │ PlayerBar (초)           │
-│ JanggiBoardSvg [한 시점] │ JanggiBoardSvg [초 시점] │
+│ PlayerBar (초)           │ PlayerBar (한)           │
+│ JanggiBoardSvg [초 시점] │ JanggiBoardSvg [한 시점] │
 └──────────────────────────┴──────────────────────────┘
   왼쪽 사람이 조작             오른쪽 사람이 조작
 ```
@@ -149,7 +149,7 @@ interface DualBoardLayoutProps {
 - 각 보드는 자신의 `viewpoint: Side`를 받아 좌표를 시점에 맞게 렌더링한다(`JanggiBoardSvg` 참고).
 - 어느 쪽 보드에서 클릭하든 `onSquareClick`에 공통 좌표(file/rank)를 전달한다 — 시점별 좌표 변환은 `JanggiBoardSvg` 내부에서 끝낸다.
 - 현재 턴이 아닌 시점 측의 보드는 **`opacity: 0.6` + `pointer-events: none`** 으로 비활성 처리한다.
-- 좌/우 배치는 관습상 **좌=한, 우=초** 고정. (기보 읽기 일관성 확보)
+- 좌/우 배치는 **좌=초, 우=한** 고정. (초가 선수이므로 먼저 둘 쪽이 시야상 왼쪽에 오는 편이 자연스러움.)
 - 장(체크) 상태의 왕에 붉은 링은 두 보드 모두에 표시한다.
 
 ### 5. RotatingBoardLayout (모바일)

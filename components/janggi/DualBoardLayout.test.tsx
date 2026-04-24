@@ -27,8 +27,10 @@ describe("DualBoardLayout", () => {
         onResign={() => {}}
       />,
     );
-    // 한 차례 (newGame 기본). 초 보드(2번째)는 비활성.
+    // 배치: 좌=초, 우=한. newGame() 기본 firstMove="han" 이므로 한 차례.
+    // 비활성 측은 초(좌, boards[0]).
     const boards = container.querySelectorAll('[role="grid"]');
-    expect(boards[1]?.getAttribute("style")).toMatch(/opacity:\s*0\.6/);
+    expect(boards[0]?.getAttribute("style")).toMatch(/opacity:\s*0\.6/);
+    expect(boards[1]?.getAttribute("style")).not.toMatch(/opacity:\s*0\.6/);
   });
 });

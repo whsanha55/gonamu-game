@@ -44,15 +44,15 @@ export function RoomClient({ game, code }: RoomClientProps) {
 
       <AdSlot label="Ad · Leaderboard" w="100%" h={60} />
 
-      <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
-        <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-          {game === "janggi" ? (
-            <JanggiBoardGame />
-          ) : (
+      {game === "janggi" ? (
+        <JanggiBoardGame chatSlot={<ChatPanel />} />
+      ) : (
+        <div className="janggi-room-body">
+          <main className="janggi-room-main">
             <div
               className="muted"
               style={{
-                height: "100%",
+                flex: 1,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -60,19 +60,14 @@ export function RoomClient({ game, code }: RoomClientProps) {
             >
               {config.name} UI는 아직 준비되지 않았습니다.
             </div>
-          )}
+          </main>
+          <aside className="janggi-room-aside">
+            <div className="janggi-room-aside-chat">
+              <ChatPanel />
+            </div>
+          </aside>
         </div>
-        <aside
-          style={{
-            width: 320,
-            borderLeft: "1px solid var(--line-2)",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <ChatPanel />
-        </aside>
-      </div>
+      )}
     </div>
   );
 }

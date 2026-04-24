@@ -62,7 +62,7 @@ export function DualBoardLayout({
     >
       <SidePanel
         state={state}
-        viewpoint="han"
+        viewpoint="cho"
         selectedSquare={selectedSquare}
         legalMoves={legalMoves}
         onSquareClick={onSquareClick}
@@ -70,7 +70,7 @@ export function DualBoardLayout({
       />
       <SidePanel
         state={state}
-        viewpoint="cho"
+        viewpoint="han"
         selectedSquare={selectedSquare}
         legalMoves={legalMoves}
         onSquareClick={onSquareClick}
