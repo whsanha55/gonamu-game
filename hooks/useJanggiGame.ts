@@ -51,10 +51,12 @@ export function useJanggiGame(): UseJanggiGameReturn {
         return;
       }
       if (phase === "formation-second" && pendingFirstChim) {
+        // 한국 장기 관습: 한(漢)이 포진(차림)을 먼저 고르는 대신
+        // 실제 대국의 첫 수(선수)는 초(楚)가 둔다.
         const fresh = newGame({
           han: pendingFirstChim,
           cho: chim,
-          firstMove: "han",
+          firstMove: "cho",
         });
         setState(fresh);
         setPendingFirstChim(null);

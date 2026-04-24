@@ -18,8 +18,12 @@ function piecesForChim(chim: Chim, side: Side) {
 }
 
 export function FormationSelector({ side, onSelect }: FormationSelectorProps) {
+  // 한국 장기 관습: 한이 차림을 먼저, 초가 대국의 선수.
+  // 여기서 "먼저/다음" 은 차림 선택 순서만 의미한다 (대국 선수 아님).
   const label =
-    side === "han" ? "한(선) 포진을 선택하세요" : "초(후) 포진을 선택하세요";
+    side === "han"
+      ? "한 포진을 먼저 선택하세요"
+      : "초 포진을 선택하세요 (초가 선수)";
   const border = side === "han" ? "var(--color-han)" : "var(--color-cho)";
 
   return (
