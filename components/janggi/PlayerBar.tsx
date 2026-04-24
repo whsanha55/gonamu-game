@@ -1,6 +1,7 @@
 "use client";
 
-import type { GameState, PieceType, Side } from "@/lib/janggi/types";
+import type { GameState, Side } from "@/lib/janggi/types";
+import { CAPTURE_ORDER, capturedBy } from "@/lib/janggi/captures";
 import { PieceView } from "./PieceView";
 
 export interface PlayerBarProps {
@@ -9,40 +10,13 @@ export interface PlayerBarProps {
   onResign?: () => void;
 }
 
-const CAPTURE_ORDER: PieceType[] = [
-  "chariot",
-  "cannon",
-  "horse",
-  "elephant",
-  "guard",
-  "soldier",
-];
-
-function capturedByMe(state: GameState, me: Side): Record<PieceType, number> {
-  const counts: Record<PieceType, number> = {
-    king: 0,
-    guard: 0,
-    elephant: 0,
-    horse: 0,
-    chariot: 0,
-    cannon: 0,
-    soldier: 0,
-  };
-  for (const h of state.history) {
-    if (h.captured && h.piece.side === me) {
-      counts[h.captured.type] += 1;
-    }
-  }
-  return counts;
-}
-
 export function PlayerBar({ state, side, onResign }: PlayerBarProps) {
   const isTurn = !state.outcome && state.turn === side;
   const isWinner = state.outcome?.winner === side;
   const label = side === "han" ? "한(漢)" : "초(楚)";
   const accent = side === "han" ? "var(--color-han)" : "var(--color-cho)";
   const opponent: Side = side === "han" ? "cho" : "han";
-  const captured = capturedByMe(state, side);
+  const captured = capturedBy(state, side);
 
   return (
     <div

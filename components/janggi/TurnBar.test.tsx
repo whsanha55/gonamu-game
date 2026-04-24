@@ -44,4 +44,28 @@ describe("TurnBar", () => {
     fireEvent.click(getByRole("button", { name: /다시 시작/ }));
     expect(onRestart).toHaveBeenCalledOnce();
   });
+
+  it("잡은 기물이 있으면 양 진영 요약을 표시한다", () => {
+    const base = newGame();
+    const s: GameState = {
+      ...base,
+      history: [
+        {
+          piece: { type: "chariot", side: "han" },
+          move: { from: { file: 0, rank: 0 }, to: { file: 0, rank: 6 } },
+          captured: { type: "soldier", side: "cho" },
+        },
+        {
+          piece: { type: "chariot", side: "cho" },
+          move: { from: { file: 0, rank: 9 }, to: { file: 0, rank: 3 } },
+          captured: { type: "soldier", side: "han" },
+        },
+      ],
+    };
+    const { container } = render(
+      <TurnBar state={s} onResign={() => {}} onRestart={() => {}} />,
+    );
+    expect(container.querySelector('[data-captures-by="han"]')).not.toBeNull();
+    expect(container.querySelector('[data-captures-by="cho"]')).not.toBeNull();
+  });
 });
