@@ -30,14 +30,17 @@ function SidePanel({
   onResign,
 }: SidePanelProps) {
   const disabled = state.outcome !== null || state.turn !== viewpoint;
+  // 상대 측 보드에는 선택/합법 수 하이라이트를 숨긴다 (정보 누출 방지).
+  const viewSelected = disabled ? null : selectedSquare;
+  const viewLegalMoves = disabled ? [] : legalMoves;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <PlayerBar state={state} side={viewpoint} onResign={onResign} />
       <JanggiBoardSvg
         board={state.board}
         viewpoint={viewpoint}
-        selectedSquare={selectedSquare}
-        legalMoves={legalMoves}
+        selectedSquare={viewSelected}
+        legalMoves={viewLegalMoves}
         disabled={disabled}
         onSquareClick={onSquareClick}
       />

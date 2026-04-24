@@ -33,4 +33,34 @@ describe("DualBoardLayout", () => {
     expect(boards[0]?.getAttribute("style")).toMatch(/opacity:\s*0\.6/);
     expect(boards[1]?.getAttribute("style")).not.toMatch(/opacity:\s*0\.6/);
   });
+
+  it("선택/합법 수 하이라이트는 현재 턴 보드에만 표시", () => {
+    // 한 차례, 한 병 (0,3) → (0,4) 합법 수를 선택한 상태.
+    const state = newGame();
+    const { container } = render(
+      <DualBoardLayout
+        state={state}
+        selectedSquare={{ file: 0, rank: 3 }}
+        legalMoves={[{ from: { file: 0, rank: 3 }, to: { file: 0, rank: 4 } }]}
+        onSquareClick={() => {}}
+        onResign={() => {}}
+      />,
+    );
+    // boards[0] = 초 (비활성). boards[1] = 한 (활성).
+    const boards = container.querySelectorAll('[role="grid"]');
+    // 활성 보드에는 move dot 하이라이트가 있어야 함
+    expect(
+      boards[1]?.querySelector('[data-highlight="move"]'),
+    ).not.toBeNull();
+    expect(
+      boards[1]?.querySelector('[data-highlight="select"]'),
+    ).not.toBeNull();
+    // 비활성 보드에는 하이라이트가 없어야 함
+    expect(
+      boards[0]?.querySelector('[data-highlight="move"]'),
+    ).toBeNull();
+    expect(
+      boards[0]?.querySelector('[data-highlight="select"]'),
+    ).toBeNull();
+  });
 });
