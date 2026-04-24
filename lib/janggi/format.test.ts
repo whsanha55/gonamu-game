@@ -28,4 +28,10 @@ describe("formatMoveForDisplay", () => {
     const m: Move = { from: { file: 8, rank: 0 }, to: { file: 8, rank: 9 } };
     expect(formatMoveForDisplay(m, p)).toBe("車 i0→i9");
   });
+
+  it("한 측 병/졸은 '卒'로 표기한다", () => {
+    const piece: Piece = { type: "soldier", side: "han" };
+    const move: Move = { from: { file: 4, rank: 3 }, to: { file: 4, rank: 4 } };
+    expect(formatMoveForDisplay(move, piece)).toBe("卒 e3→e4");
+  });
 });

@@ -1,7 +1,7 @@
 import { fileToChar } from "./game.js";
 import type { Move, Piece, PieceType, Side } from "./types.js";
 
-const PIECE_GLYPH: Record<Side, Record<PieceType, string>> = {
+export const PIECE_GLYPH = {
   han: {
     king: "漢",
     guard: "士",
@@ -20,7 +20,7 @@ const PIECE_GLYPH: Record<Side, Record<PieceType, string>> = {
     cannon: "砲",
     soldier: "兵",
   },
-};
+} satisfies Record<Side, Record<PieceType, string>>;
 
 export function glyphFor(piece: Piece): string {
   return PIECE_GLYPH[piece.side][piece.type];
@@ -34,4 +34,3 @@ export function formatMoveForDisplay(move: Move, piece: Piece): string {
   return `${glyphFor(piece)} ${formatSquare(move.from)}→${formatSquare(move.to)}`;
 }
 
-export { PIECE_GLYPH };
