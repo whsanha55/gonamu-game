@@ -37,6 +37,10 @@ dist
 
 # claude code local state
 .claude/
+.superpowers/
+
+# git worktrees
+.worktrees/
 
 # qa artifacts
 tmp/

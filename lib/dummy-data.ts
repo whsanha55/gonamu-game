@@ -25,17 +25,3 @@ export const DUMMY_LIVE_SPECTATORS: ReadonlyArray<{
   { game: "omok", player1: "흑돌", player2: "백돌", viewers: 8 },
   { game: "chess", player1: "킹", player2: "퀸", viewers: 15 },
 ];
-
-// TODO: #2 장기 보드 이슈에서 실제 기보 데이터로 교체
-export const DUMMY_MOVES: ReadonlyArray<{
-  turn: number;
-  piece: string;
-  from: string;
-  to: string;
-}> = [
-  { turn: 1, piece: "車", from: "a1", to: "a2" },
-  { turn: 2, piece: "包", from: "b1", to: "b3" },
-  { turn: 3, piece: "馬", from: "c1", to: "d3" },
-  { turn: 4, piece: "象", from: "e1", to: "f4" },
-  { turn: 5, piece: "士", from: "d1", to: "e2" },
-];

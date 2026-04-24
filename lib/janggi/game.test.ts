@@ -10,9 +10,9 @@ import {
   makeMove,
   newGame,
   resign,
-} from "./game.js";
-import { fromAscii, pieceAt, sq } from "./board.js";
-import { stateOf } from "./test-utils.js";
+} from "./game";
+import { fromAscii, pieceAt, sq } from "./board";
+import { stateOf } from "./test-utils";
 
 describe("newGame", () => {
   it("han이 선수", () => {

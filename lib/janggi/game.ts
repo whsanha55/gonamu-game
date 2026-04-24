@@ -4,12 +4,12 @@ import {
   opposite,
   pieceAt,
   sameSquare,
-} from "./board.js";
+} from "./board";
 import {
   allPseudoMoves,
   isInCheck,
   pseudoMovesFor,
-} from "./moves.js";
+} from "./moves";
 import type {
   Board,
   GameState,
@@ -18,8 +18,8 @@ import type {
   Setup,
   Side,
   Square,
-} from "./types.js";
-import { DEFAULT_SETUP } from "./types.js";
+} from "./types";
+import { DEFAULT_SETUP } from "./types";
 
 export function newGame(setup: Setup = DEFAULT_SETUP): GameState {
   return {
@@ -99,9 +99,9 @@ export function resign(state: GameState, side: Side): GameState {
 // 형식: "a3a4" = (file=0, rank=3) → (file=0, rank=4)
 // file: a..i = 0..8, rank: 0..9 한 자리.
 
-const FILE_CHARS = "abcdefghi";
+export const FILE_CHARS = "abcdefghi";
 
-function fileToChar(f: number): string {
+export function fileToChar(f: number): string {
   if (f < 0 || f >= FILE_CHARS.length) throw new Error(`file 범위 밖: ${f}`);
   return FILE_CHARS[f]!;
 }
@@ -170,6 +170,6 @@ export {
   setPiece,
   boardToAscii,
   fromAscii,
-} from "./board.js";
-export { isInCheck, findKing, squareAttackedBy } from "./moves.js";
+} from "./board";
+export { isInCheck, findKing, squareAttackedBy } from "./moves";
 export type { Board, GameState, Move, Piece, Setup, Side, Square };

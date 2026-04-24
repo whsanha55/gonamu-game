@@ -9,8 +9,8 @@ import {
   isOnPalaceDiagonal,
   pieceAt,
   sq,
-} from "./board.js";
-import { CHIM_OPTIONS, type Chim } from "./types.js";
+} from "./board";
+import { CHIM_OPTIONS, type Chim } from "./types";
 
 function countPieces(b: ReturnType<typeof initialBoard>): number {
   let n = 0;

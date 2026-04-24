@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allLegalMoves, makeMove, newGame } from "./game.js";
-import type { GameState } from "./types.js";
+import { allLegalMoves, makeMove, newGame } from "./game";
+import type { GameState } from "./types";
 
 function perft(state: GameState, depth: number): number {
   if (depth === 0) return 1;
