@@ -38,6 +38,7 @@ dist
 # claude code local state
 .claude/
 .superpowers/
+docs/superpowers/
 
 # git worktrees
 .worktrees/
