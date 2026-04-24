@@ -99,9 +99,9 @@ export function resign(state: GameState, side: Side): GameState {
 // 형식: "a3a4" = (file=0, rank=3) → (file=0, rank=4)
 // file: a..i = 0..8, rank: 0..9 한 자리.
 
-const FILE_CHARS = "abcdefghi";
+export const FILE_CHARS = "abcdefghi";
 
-function fileToChar(f: number): string {
+export function fileToChar(f: number): string {
   if (f < 0 || f >= FILE_CHARS.length) throw new Error(`file 범위 밖: ${f}`);
   return FILE_CHARS[f]!;
 }
