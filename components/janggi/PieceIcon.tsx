@@ -25,51 +25,43 @@ export function PieceIcon({
   variant = "board",
   set = DEFAULT_PIECE_SET,
 }: PieceIconProps) {
-  const clipId = useId();
+  const shadowId = `${useId()}-shadow`;
   const s = size ?? DEFAULT_SIZE[variant];
-  const r = s / 2;
-  const showBg = variant !== "captured";
-  const frame = set.frames[piece.side][piece.type];
+  const img = set.pieces[piece.side][piece.type];
 
-  const stroke =
-    piece.side === "han" ? "var(--color-han)" : "var(--color-cho)";
-  const bg =
-    piece.side === "han" ? "oklch(0.97 0.02 28)" : "oklch(0.96 0.02 245)";
-
-  // "contain" 시맨틱: 프레임 긴 변이 s와 같도록 스케일. 짧은 변은 letterbox.
-  const scale = s / Math.max(frame.w, frame.h);
-  const imgW = set.spriteWidth * scale;
-  const imgH = set.spriteHeight * scale;
-  const imgX = -(frame.x + frame.w / 2) * scale;
-  const imgY = -(frame.y + frame.h / 2) * scale;
+  // "contain" 시맨틱: 긴 변이 s와 같도록 스케일. 짧은 변은 letterbox.
+  const scale = s / Math.max(img.w, img.h);
+  const w = img.w * scale;
+  const h = img.h * scale;
 
   return (
     <g pointerEvents="none">
       <title>{glyphFor(piece)}</title>
-      {showBg && (
-        <>
-          <circle cx={0} cy={0} r={r - 1} fill={bg} />
-          <circle
-            cx={0}
-            cy={0}
-            r={r - 1}
-            fill="none"
-            stroke={stroke}
-            strokeWidth={1.5}
+      <defs>
+        <filter
+          id={shadowId}
+          x="-30%"
+          y="-30%"
+          width="160%"
+          height="160%"
+        >
+          <feDropShadow
+            dx={0}
+            dy={s * 0.03}
+            stdDeviation={s * 0.045}
+            floodColor="#000"
+            floodOpacity={0.35}
           />
-        </>
-      )}
-      <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-        <circle cx={0} cy={0} r={r} />
-      </clipPath>
+        </filter>
+      </defs>
       <image
-        href={set.spriteUrl}
-        x={imgX}
-        y={imgY}
-        width={imgW}
-        height={imgH}
-        preserveAspectRatio="none"
-        clipPath={`url(#${clipId})`}
+        href={img.url}
+        x={-w / 2}
+        y={-h / 2}
+        width={w}
+        height={h}
+        preserveAspectRatio="xMidYMid meet"
+        filter={`url(#${shadowId})`}
       />
     </g>
   );

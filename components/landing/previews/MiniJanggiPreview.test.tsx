@@ -4,12 +4,28 @@ import { MiniJanggiPreview } from "./MiniJanggiPreview";
 import { DEFAULT_PIECE_SET } from "@/lib/janggi/piece-sets";
 
 describe("MiniJanggiPreview", () => {
-  it("32개 기물을 모두 스프라이트 <image>로 렌더한다", () => {
+  it("32개 기물을 개별 PNG <image>로 렌더한다 (14 url 중 하나씩)", () => {
     const { container } = render(<MiniJanggiPreview />);
     const imgs = container.querySelectorAll("image");
     expect(imgs.length).toBe(32);
+    const validUrls = new Set<string>();
+    for (const side of ["han", "cho"] as const) {
+      for (const t of [
+        "king",
+        "guard",
+        "elephant",
+        "horse",
+        "chariot",
+        "cannon",
+        "soldier",
+      ] as const) {
+        validUrls.add(DEFAULT_PIECE_SET.pieces[side][t].url);
+      }
+    }
     for (const img of Array.from(imgs)) {
-      expect(img.getAttribute("href")).toBe(DEFAULT_PIECE_SET.spriteUrl);
+      const href = img.getAttribute("href");
+      expect(href).not.toBeNull();
+      expect(validUrls.has(href!)).toBe(true);
     }
   });
 

@@ -1,8 +1,12 @@
 import type { PieceType, Side } from "./types";
 
-export type SpriteFrame = Readonly<{
-  x: number;
-  y: number;
+/**
+ * 한 기물 이미지의 URL과 자연 크기.
+ * `w`, `h`는 PNG 자체의 픽셀 치수(타이트 크롭 후) — `PieceIcon`이 envelope에
+ * "contain"으로 맞출 때 max(w, h)를 기준으로 스케일을 잡는다.
+ */
+export type PieceImage = Readonly<{
+  url: string;
   w: number;
   h: number;
 }>;
@@ -10,41 +14,35 @@ export type SpriteFrame = Readonly<{
 export type PieceSet = Readonly<{
   id: string;
   name: string;
-  spriteUrl: string;
-  spriteWidth: number;
-  spriteHeight: number;
-  frames: Readonly<Record<Side, Readonly<Record<PieceType, SpriteFrame>>>>;
+  pieces: Readonly<Record<Side, Readonly<Record<PieceType, PieceImage>>>>;
 }>;
 
 /**
  * 원본: js0823/janggi (MIT, © 2019 Jongseo Yoon) — assets/janggi_pieces.png
- * meta.size: 1694×107. 14 프레임은 모두 119×105, (1,1) 기준 가로 배치.
- * 원본 프레임명의 Red_* = 한, Green_* = 초 (스펙 §3).
+ * 추출: scripts/extract-pieces.ts (sharp.trim()으로 흰 여백 제거 → 타이트 크롭)
+ * 보존: public/janggi/pieces/_source/classic-red-blue.png (재추출용 원본)
  */
 export const CLASSIC_RED_BLUE: PieceSet = {
   id: "classic-red-blue",
   name: "클래식 (빨강·파랑)",
-  spriteUrl: "/janggi/pieces/classic-red-blue.png",
-  spriteWidth: 1694,
-  spriteHeight: 107,
-  frames: {
+  pieces: {
     han: {
-      king:     { x: 1090, y: 1, w: 119, h: 105 },
-      guard:    { x: 1453, y: 1, w: 119, h: 105 },
-      elephant: { x: 1574, y: 1, w: 119, h: 105 },
-      horse:    { x: 1211, y: 1, w: 119, h: 105 },
-      chariot:  { x:  848, y: 1, w: 119, h: 105 },
-      cannon:   { x: 1332, y: 1, w: 119, h: 105 },
-      soldier:  { x:  969, y: 1, w: 119, h: 105 },
+      king:     { url: "/janggi/pieces/classic/han-king.png",     w: 94, h: 95 },
+      guard:    { url: "/janggi/pieces/classic/han-guard.png",    w: 63, h: 63 },
+      elephant: { url: "/janggi/pieces/classic/han-elephant.png", w: 81, h: 81 },
+      horse:    { url: "/janggi/pieces/classic/han-horse.png",    w: 81, h: 81 },
+      chariot:  { url: "/janggi/pieces/classic/han-chariot.png",  w: 81, h: 81 },
+      cannon:   { url: "/janggi/pieces/classic/han-cannon.png",   w: 81, h: 81 },
+      soldier:  { url: "/janggi/pieces/classic/han-soldier.png",  w: 63, h: 63 },
     },
     cho: {
-      king:     { x:  122, y: 1, w: 119, h: 105 },
-      guard:    { x:  485, y: 1, w: 119, h: 105 },
-      elephant: { x:  606, y: 1, w: 119, h: 105 },
-      horse:    { x:  243, y: 1, w: 119, h: 105 },
-      chariot:  { x:    1, y: 1, w: 119, h: 105 },
-      cannon:   { x:  364, y: 1, w: 119, h: 105 },
-      soldier:  { x:  727, y: 1, w: 119, h: 105 },
+      king:     { url: "/janggi/pieces/classic/cho-king.png",     w: 94, h: 96 },
+      guard:    { url: "/janggi/pieces/classic/cho-guard.png",    w: 63, h: 63 },
+      elephant: { url: "/janggi/pieces/classic/cho-elephant.png", w: 81, h: 81 },
+      horse:    { url: "/janggi/pieces/classic/cho-horse.png",    w: 81, h: 81 },
+      chariot:  { url: "/janggi/pieces/classic/cho-chariot.png",  w: 81, h: 81 },
+      cannon:   { url: "/janggi/pieces/classic/cho-cannon.png",   w: 81, h: 81 },
+      soldier:  { url: "/janggi/pieces/classic/cho-soldier.png",  w: 63, h: 63 },
     },
   },
 };

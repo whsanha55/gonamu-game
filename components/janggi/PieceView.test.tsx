@@ -9,7 +9,7 @@ const CHO_SOLDIER: Piece = { type: "soldier", side: "cho" };
 const CHO_CANNON: Piece = { type: "cannon", side: "cho" };
 
 describe("PieceView", () => {
-  it("스프라이트 <image>를 DEFAULT_PIECE_SET.spriteUrl에서 렌더", () => {
+  it("<image href>가 해당 (side, type)의 url", () => {
     const { container } = render(
       <svg>
         <PieceView piece={HAN_CHARIOT} />
@@ -17,27 +17,22 @@ describe("PieceView", () => {
     );
     const images = container.querySelectorAll("image");
     expect(images.length).toBe(1);
-    expect(images[0]!.getAttribute("href")).toBe(DEFAULT_PIECE_SET.spriteUrl);
+    expect(images[0]!.getAttribute("href")).toBe(
+      DEFAULT_PIECE_SET.pieces.han.chariot.url,
+    );
   });
 
-  it("variant='captured'는 배경 <circle>을 그리지 않는다", () => {
-    const { container } = render(
-      <svg>
-        <PieceView piece={HAN_CHARIOT} variant="captured" />
-      </svg>,
-    );
-    const bg = container.querySelectorAll("svg > g > circle");
-    expect(bg.length).toBe(0);
-  });
-
-  it("variant='board'는 배경 <circle> 2개", () => {
-    const { container } = render(
-      <svg>
-        <PieceView piece={HAN_CHARIOT} variant="board" />
-      </svg>,
-    );
-    const bg = container.querySelectorAll("svg > g > circle");
-    expect(bg.length).toBe(2);
+  it("어떤 variant도 배경 <circle>을 그리지 않는다", () => {
+    const variants: PieceVariant[] = ["board", "captured", "preview"];
+    for (const v of variants) {
+      const { container } = render(
+        <svg>
+          <PieceView piece={HAN_CHARIOT} variant={v} />
+        </svg>,
+      );
+      const bg = container.querySelectorAll("svg > g > circle");
+      expect(bg.length).toBe(0);
+    }
   });
 
   it("<title>으로 한 측 chariot = '車'", () => {
@@ -67,7 +62,7 @@ describe("PieceView", () => {
     expect(container.querySelector("title")?.textContent).toBe("砲");
   });
 
-  it("size 미지정 시 variant별 기본값", () => {
+  it("size 미지정 시 variant별 <image> max(width, height) = 기대치", () => {
     const cases: [PieceVariant, number][] = [
       ["board", 40],
       ["captured", 24],
@@ -79,8 +74,10 @@ describe("PieceView", () => {
           <PieceView piece={HAN_CHARIOT} variant={variant} />
         </svg>,
       );
-      const clipCircle = container.querySelector("clipPath circle");
-      expect(Number(clipCircle?.getAttribute("r"))).toBeCloseTo(expected / 2);
+      const el = container.querySelector("image");
+      const w = Number(el?.getAttribute("width"));
+      const h = Number(el?.getAttribute("height"));
+      expect(Math.max(w, h)).toBeCloseTo(expected);
     }
   });
 });

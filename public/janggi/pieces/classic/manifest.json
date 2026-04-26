@@ -1,0 +1,76 @@
+{
+  "han": {
+    "king": {
+      "url": "/janggi/pieces/classic/han-king.png",
+      "w": 94,
+      "h": 95
+    },
+    "guard": {
+      "url": "/janggi/pieces/classic/han-guard.png",
+      "w": 63,
+      "h": 63
+    },
+    "elephant": {
+      "url": "/janggi/pieces/classic/han-elephant.png",
+      "w": 81,
+      "h": 81
+    },
+    "horse": {
+      "url": "/janggi/pieces/classic/han-horse.png",
+      "w": 81,
+      "h": 81
+    },
+    "chariot": {
+      "url": "/janggi/pieces/classic/han-chariot.png",
+      "w": 81,
+      "h": 81
+    },
+    "cannon": {
+      "url": "/janggi/pieces/classic/han-cannon.png",
+      "w": 81,
+      "h": 81
+    },
+    "soldier": {
+      "url": "/janggi/pieces/classic/han-soldier.png",
+      "w": 63,
+      "h": 63
+    }
+  },
+  "cho": {
+    "king": {
+      "url": "/janggi/pieces/classic/cho-king.png",
+      "w": 94,
+      "h": 96
+    },
+    "guard": {
+      "url": "/janggi/pieces/classic/cho-guard.png",
+      "w": 63,
+      "h": 63
+    },
+    "elephant": {
+      "url": "/janggi/pieces/classic/cho-elephant.png",
+      "w": 81,
+      "h": 81
+    },
+    "horse": {
+      "url": "/janggi/pieces/classic/cho-horse.png",
+      "w": 81,
+      "h": 81
+    },
+    "chariot": {
+      "url": "/janggi/pieces/classic/cho-chariot.png",
+      "w": 81,
+      "h": 81
+    },
+    "cannon": {
+      "url": "/janggi/pieces/classic/cho-cannon.png",
+      "w": 81,
+      "h": 81
+    },
+    "soldier": {
+      "url": "/janggi/pieces/classic/cho-soldier.png",
+      "w": 63,
+      "h": 63
+    }
+  }
+}
