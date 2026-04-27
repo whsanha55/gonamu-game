@@ -62,7 +62,7 @@ bun run build
 gonamu-game/
 ├── app/                    Next.js App Router (layout, page, globals.css)
 ├── components/
-│   ├── ui/                 디자인 시스템 (Button · Chip · TopBar · AdSlot · Tweaks · Logo)
+│   ├── ui/                 디자인 시스템 (Button · Chip · TopBar · AdSlot · Logo)
 │   └── landing/            랜딩 섹션 (Hero · FeatureStrip · GameTiles · Footer + 미니 보드 프리뷰)
 ├── lib/
 │   └── janggi/             장기 룰 엔진 — types/board/moves/game
@@ -108,7 +108,7 @@ console.log(encodeMove(moves[0])); // "a3a4"
 
 - 디자인 방향: **Variant B · Board-forward** (중앙 대형 보드 + 다크 사이드바)
 - 로고: "고나무" 워드마크
-- 강조색 4종: 점토(clay) · 쪽빛(indigo) · 이끼(moss) · 먹(ink) — Tweaks 패널로 토글
+- 강조색: 점토(clay) — OKLCH 기반 warm clay accent
 - 상업화: Google Ads 슬롯 5군데 (랜딩 · 홈 · 모드 · 대국 · 채팅)
 
 디자인 기준 파일은 `design/index.html`에서 **그대로 브라우저로 열어 확인** 가능 (CDN React UMD 프로토타입).
