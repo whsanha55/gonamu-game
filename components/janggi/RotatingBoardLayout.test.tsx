@@ -1,10 +1,20 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
 import { RotatingBoardLayout } from "./RotatingBoardLayout";
 import { newGame, makeMove } from "@/lib/janggi/game";
 
+vi.mock("@/hooks/useBoardMode", () => ({
+  useBoardMode: vi.fn(),
+}));
+import { useBoardMode } from "@/hooks/useBoardMode";
+
+const mocked = useBoardMode as unknown as ReturnType<typeof vi.fn>;
+
 describe("RotatingBoardLayout", () => {
-  it("rotateOnTurn=true 면 하나의 보드를 렌더한다", () => {
+  beforeEach(() => mocked.mockReset());
+
+  it("항상 하나의 보드를 렌더한다", () => {
+    mocked.mockReturnValue({ rotationOn: true });
     const s = newGame();
     const { container } = render(
       <RotatingBoardLayout
@@ -14,13 +24,13 @@ describe("RotatingBoardLayout", () => {
         onSquareClick={() => {}}
         onResign={() => {}}
         onRestart={() => {}}
-        rotateOnTurn
       />,
     );
     expect(container.querySelectorAll('[role="grid"]').length).toBe(1);
   });
 
-  it("rotateOnTurn=false 면 han 고정 + 애니메이션 없음", () => {
+  it("rotationOn=false 면 애니메이션 없음", () => {
+    mocked.mockReturnValue({ rotationOn: false });
     let s = newGame();
     s = makeMove(s, { from: { file: 0, rank: 3 }, to: { file: 0, rank: 4 } })!;
     const { container } = render(
@@ -31,15 +41,15 @@ describe("RotatingBoardLayout", () => {
         onSquareClick={() => {}}
         onResign={() => {}}
         onRestart={() => {}}
-        rotateOnTurn={false}
       />,
     );
     expect(container.querySelectorAll('[role="grid"]').length).toBe(1);
-    // janggi-anim 클래스는 없어야 함 (animateViewpointChange=false)
-    expect(container.querySelector(".janggi-anim")).toBeNull();
+    // board-anim 클래스는 없어야 함 (animate=false)
+    expect(container.querySelector(".board-anim")).toBeNull();
   });
 
-  it("rotateOnTurn=true 면 janggi-anim 클래스 적용", () => {
+  it("rotationOn=true 면 board-anim 클래스 적용", () => {
+    mocked.mockReturnValue({ rotationOn: true });
     const { container } = render(
       <RotatingBoardLayout
         state={newGame()}
@@ -48,9 +58,8 @@ describe("RotatingBoardLayout", () => {
         onSquareClick={() => {}}
         onResign={() => {}}
         onRestart={() => {}}
-        rotateOnTurn
       />,
     );
-    expect(container.querySelector(".janggi-anim")).not.toBeNull();
+    expect(container.querySelector(".board-anim")).not.toBeNull();
   });
 });
