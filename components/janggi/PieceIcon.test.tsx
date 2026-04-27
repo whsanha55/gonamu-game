@@ -59,14 +59,16 @@ describe("PieceIcon", () => {
     }
   });
 
-  it("<feDropShadow> 필터가 정의되어 <image>에 연결된다", () => {
+  it("SVG 1.1 섀도 필터 체인이 정의되어 <image>에 연결된다", () => {
     const { container } = render(
       <svg>
         <PieceIcon piece={HAN_KING} variant="board" />
       </svg>,
     );
-    const shadow = container.querySelector("filter feDropShadow");
-    expect(shadow).not.toBeNull();
+    const blur = container.querySelector("filter feGaussianBlur");
+    expect(blur).not.toBeNull();
+    const offset = container.querySelector("filter feOffset");
+    expect(offset).not.toBeNull();
     const filterEl = container.querySelector("filter");
     const filterId = filterEl?.getAttribute("id") ?? "";
     expect(filterId).not.toBe("");
@@ -74,15 +76,16 @@ describe("PieceIcon", () => {
     expect(img?.getAttribute("filter")).toBe(`url(#${filterId})`);
   });
 
-  it("드롭 섀도 dy/stdDeviation이 size에 비례한다", () => {
+  it("섀도 stdDeviation/dy가 size에 비례한다", () => {
     const { container } = render(
       <svg>
         <PieceIcon piece={HAN_KING} variant="board" size={40} />
       </svg>,
     );
-    const shadow = container.querySelector("feDropShadow");
-    expect(Number(shadow?.getAttribute("dy"))).toBeCloseTo(40 * 0.03);
-    expect(Number(shadow?.getAttribute("stdDeviation"))).toBeCloseTo(40 * 0.045);
+    const blur = container.querySelector("feGaussianBlur");
+    expect(Number(blur?.getAttribute("stdDeviation"))).toBeCloseTo(40 * 0.045);
+    const offset = container.querySelector("feOffset");
+    expect(Number(offset?.getAttribute("dy"))).toBeCloseTo(40 * 0.03);
   });
 
   it("<title>은 한 측 king = '漢'", () => {

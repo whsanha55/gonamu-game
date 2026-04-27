@@ -15,21 +15,12 @@ import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { type Side, type PieceType } from "../lib/janggi/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const SRC = resolve(ROOT, "public/janggi/pieces/_source/classic-red-blue.png");
 const OUT_DIR = resolve(ROOT, "public/janggi/pieces/classic");
-
-type Side = "han" | "cho";
-type PieceType =
-  | "king"
-  | "guard"
-  | "elephant"
-  | "horse"
-  | "chariot"
-  | "cannon"
-  | "soldier";
 
 const FRAMES: Record<Side, Record<PieceType, { x: number; y: number; w: number; h: number }>> = {
   han: {
@@ -58,42 +49,43 @@ type Manifest = Record<Side, Record<PieceType, ManifestEntry>>;
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
 
-  const manifest: Partial<Manifest> = {};
+  const manifestEntries: [Side, Record<PieceType, ManifestEntry>][] = [];
 
   for (const side of Object.keys(FRAMES) as Side[]) {
-    const sideMap: Partial<Record<PieceType, ManifestEntry>> = {};
+    const typeEntries: [PieceType, ManifestEntry][] = [];
     for (const type of Object.keys(FRAMES[side]) as PieceType[]) {
-      const f = FRAMES[side][type];
+      const frame = FRAMES[side][type];
       const fileName = `${side}-${type}.png`;
       const outPath = resolve(OUT_DIR, fileName);
 
       // sharp는 extract와 trim을 같은 파이프라인에서 못 쓰므로 buffer로 분리.
       const extracted = await sharp(SRC)
-        .extract({ left: f.x, top: f.y, width: f.w, height: f.h })
+        .extract({ left: frame.x, top: frame.y, width: frame.w, height: frame.h })
         .toBuffer();
-      const buf = await sharp(extracted)
+      const trimmedBuffer = await sharp(extracted)
         .trim({ threshold: 10 })
         .png({ compressionLevel: 9 })
         .toBuffer();
 
-      const meta = await sharp(buf).metadata();
+      const meta = await sharp(trimmedBuffer).metadata();
       if (!meta.width || !meta.height) {
         throw new Error(`failed to read trimmed metadata for ${side}-${type}`);
       }
 
-      await writeFile(outPath, buf);
-      sideMap[type] = {
+      await writeFile(outPath, trimmedBuffer);
+      typeEntries.push([type, {
         url: `/janggi/pieces/classic/${fileName}`,
         w: meta.width,
         h: meta.height,
-      };
+      }]);
       console.log(
-        `  ${side}-${type}: ${f.w}×${f.h} → ${meta.width}×${meta.height}`,
+        `  ${side}-${type}: ${frame.w}×${frame.h} → ${meta.width}×${meta.height}`,
       );
     }
-    manifest[side] = sideMap as Record<PieceType, ManifestEntry>;
+    manifestEntries.push([side, Object.fromEntries(typeEntries) as Record<PieceType, ManifestEntry>]);
   }
 
+  const manifest: Manifest = Object.fromEntries(manifestEntries) as Manifest;
   const manifestPath = resolve(OUT_DIR, "manifest.json");
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   console.log(`\nwrote: ${manifestPath}`);

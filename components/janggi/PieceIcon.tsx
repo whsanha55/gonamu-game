@@ -10,6 +10,8 @@ export interface PieceIconProps {
   size?: number;
   variant?: PieceIconVariant;
   set?: PieceSet;
+  /** false면 그림자 필터를 생략합니다. mini 변형 등 작은 크기에서 DOM 노드를 줄일 때 사용. */
+  useShadow?: boolean;
 }
 
 const DEFAULT_SIZE: Record<PieceIconVariant, number> = {
@@ -19,49 +21,76 @@ const DEFAULT_SIZE: Record<PieceIconVariant, number> = {
   mini: 14,
 };
 
+const SHADOW_DY_RATIO = 0.03;
+const SHADOW_STD_DEV_RATIO = 0.045;
+const SHADOW_OPACITY = 0.35;
+const SHADOW_FILTER_MARGIN = "-30%";
+const SHADOW_FILTER_EXTENT = "160%";
+
 export function PieceIcon({
   piece,
   size,
   variant = "board",
   set = DEFAULT_PIECE_SET,
+  useShadow = true,
 }: PieceIconProps) {
-  const shadowId = `${useId()}-shadow`;
-  const s = size ?? DEFAULT_SIZE[variant];
-  const img = set.pieces[piece.side][piece.type];
+  const filterId = useId();
+  const displaySize = size ?? DEFAULT_SIZE[variant];
+  const pieceImage = set.pieces[piece.side][piece.type];
 
-  // "contain" 시맨틱: 긴 변이 s와 같도록 스케일. 짧은 변은 letterbox.
-  const scale = s / Math.max(img.w, img.h);
-  const w = img.w * scale;
-  const h = img.h * scale;
+  const scale = displaySize / Math.max(pieceImage.w, pieceImage.h);
+  const w = pieceImage.w * scale;
+  const h = pieceImage.h * scale;
 
   return (
     <g pointerEvents="none">
       <title>{glyphFor(piece)}</title>
-      <defs>
-        <filter
-          id={shadowId}
-          x="-30%"
-          y="-30%"
-          width="160%"
-          height="160%"
-        >
-          <feDropShadow
-            dx={0}
-            dy={s * 0.03}
-            stdDeviation={s * 0.045}
-            floodColor="#000"
-            floodOpacity={0.35}
-          />
-        </filter>
-      </defs>
+      {useShadow && (
+        <defs>
+          <filter
+            id={filterId}
+            x={SHADOW_FILTER_MARGIN}
+            y={SHADOW_FILTER_MARGIN}
+            width={SHADOW_FILTER_EXTENT}
+            height={SHADOW_FILTER_EXTENT}
+          >
+            <feGaussianBlur
+              in="SourceAlpha"
+              stdDeviation={displaySize * SHADOW_STD_DEV_RATIO}
+              result="blur"
+            />
+            <feOffset
+              in="blur"
+              dx={0}
+              dy={displaySize * SHADOW_DY_RATIO}
+              result="offsetBlur"
+            />
+            <feFlood
+              floodColor="#000"
+              floodOpacity={SHADOW_OPACITY}
+              result="color"
+            />
+            <feComposite
+              in="color"
+              in2="offsetBlur"
+              operator="in"
+              result="shadow"
+            />
+            <feMerge>
+              <feMergeNode in="shadow" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+      )}
       <image
-        href={img.url}
+        href={pieceImage.url}
         x={-w / 2}
         y={-h / 2}
         width={w}
         height={h}
         preserveAspectRatio="xMidYMid meet"
-        filter={`url(#${shadowId})`}
+        filter={useShadow ? `url(#${filterId})` : undefined}
       />
     </g>
   );

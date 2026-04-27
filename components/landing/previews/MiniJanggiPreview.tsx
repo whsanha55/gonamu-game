@@ -55,12 +55,12 @@ const PAD = 10;
 const width = 8 * CELL + 2 * PAD; // 148
 const height = 9 * CELL + 2 * PAD; // 164
 
-// 궁 대각선: (3,0)-(5,2), (3,7)-(5,9)
+// 궁 대각선: (3,0)-(5,2), (3,7)-(5,9) — file/rank 단위 좌표
 const PALACE = [
-  { x1: 3, y1: 0, x2: 5, y2: 2 },
-  { x1: 5, y1: 0, x2: 3, y2: 2 },
-  { x1: 3, y1: 7, x2: 5, y2: 9 },
-  { x1: 5, y1: 7, x2: 3, y2: 9 },
+  { c1: 3, r1: 0, c2: 5, r2: 2 },
+  { c1: 5, r1: 0, c2: 3, r2: 2 },
+  { c1: 3, r1: 7, c2: 5, r2: 9 },
+  { c1: 5, r1: 7, c2: 3, r2: 9 },
 ];
 
 export interface MiniJanggiPreviewProps {
@@ -121,10 +121,10 @@ export function MiniJanggiPreview({ className }: MiniJanggiPreviewProps) {
         {PALACE.map((p, i) => (
           <line
             key={`p${i}`}
-            x1={PAD + p.x1 * CELL}
-            y1={PAD + p.y1 * CELL}
-            x2={PAD + p.x2 * CELL}
-            y2={PAD + p.y2 * CELL}
+            x1={PAD + p.c1 * CELL}
+            y1={PAD + p.r1 * CELL}
+            x2={PAD + p.c2 * CELL}
+            y2={PAD + p.r2 * CELL}
           />
         ))}
       </g>
@@ -136,6 +136,7 @@ export function MiniJanggiPreview({ className }: MiniJanggiPreviewProps) {
           <PieceIcon
             piece={{ side: p.side, type: p.type }}
             variant="mini"
+            useShadow={false}
           />
         </g>
       ))}
