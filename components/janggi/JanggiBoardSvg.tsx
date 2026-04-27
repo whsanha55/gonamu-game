@@ -2,8 +2,8 @@
 
 import { pieceAt } from "@/lib/janggi/board";
 import { isInCheck } from "@/lib/janggi/moves";
-import { toViewCoord } from "@/lib/janggi/view-coord";
 import type { Board, Move, Side, Square } from "@/lib/janggi/types";
+import { useBoardRotation } from "@/hooks/useBoardRotation";
 import { PieceView } from "./PieceView";
 
 const FILES = 9;
@@ -15,19 +15,19 @@ const HEIGHT = PAD * 2 + (RANKS - 1) * CELL;
 
 export interface JanggiBoardSvgProps {
   board: Board;
-  viewpoint: Side;
+  shouldRotate: boolean;
   selectedSquare: Square | null;
   legalMoves: Move[];
   disabled?: boolean;
   onSquareClick: (sq: Square) => void;
-  animateViewpointChange?: boolean;
+  animate?: boolean;
 }
 
-function gridCx(viewFile: number): number {
-  return PAD + viewFile * CELL;
+function gridCx(file: number): number {
+  return PAD + file * CELL;
 }
-function gridCy(viewRank: number): number {
-  return PAD + viewRank * CELL;
+function gridCy(rank: number): number {
+  return PAD + rank * CELL;
 }
 
 function pieceTypeLabel(type: string): string {
@@ -45,13 +45,19 @@ function pieceTypeLabel(type: string): string {
 
 export function JanggiBoardSvg({
   board,
-  viewpoint,
+  shouldRotate,
   selectedSquare,
   legalMoves,
   disabled,
   onSquareClick,
-  animateViewpointChange,
+  animate,
 }: JanggiBoardSvgProps) {
+  const { boardTransform, pieceRotate } = useBoardRotation({
+    shouldRotate,
+    boardWidth: WIDTH,
+    boardHeight: HEIGHT,
+  });
+
   const handleClick = (sq: Square) => {
     if (disabled) return;
     onSquareClick(sq);
@@ -86,26 +92,26 @@ export function JanggiBoardSvg({
         pointerEvents: disabled ? "none" : "auto",
       }}
     >
-      <g stroke="var(--color-board-line)" strokeWidth={1} fill="none">
-        {Array.from({ length: RANKS }).map((_, r) => (
-          <line key={`h-${r}`} x1={PAD} y1={gridCy(r)} x2={gridCx(FILES - 1)} y2={gridCy(r)} />
-        ))}
-        {Array.from({ length: FILES }).map((_, f) => (
-          <line key={`v-${f}`} x1={gridCx(f)} y1={PAD} x2={gridCx(f)} y2={gridCy(RANKS - 1)} />
-        ))}
-        {/* 한 궁성 대각선 (rank 0~2) */}
-        <line x1={gridCx(3)} y1={gridCy(0)} x2={gridCx(5)} y2={gridCy(2)} />
-        <line x1={gridCx(5)} y1={gridCy(0)} x2={gridCx(3)} y2={gridCy(2)} />
-        {/* 초 궁성 대각선 (rank 7~9) */}
-        <line x1={gridCx(3)} y1={gridCy(7)} x2={gridCx(5)} y2={gridCy(9)} />
-        <line x1={gridCx(5)} y1={gridCy(7)} x2={gridCx(3)} y2={gridCy(9)} />
-      </g>
+      <g transform={boardTransform} className={animate ? "board-anim" : undefined}>
+        <g stroke="var(--color-board-line)" strokeWidth={1} fill="none">
+          {Array.from({ length: RANKS }).map((_, r) => (
+            <line key={`h-${r}`} x1={PAD} y1={gridCy(r)} x2={gridCx(FILES - 1)} y2={gridCy(r)} />
+          ))}
+          {Array.from({ length: FILES }).map((_, f) => (
+            <line key={`v-${f}`} x1={gridCx(f)} y1={PAD} x2={gridCx(f)} y2={gridCy(RANKS - 1)} />
+          ))}
+          {/* 한 궁성 대각선 (rank 0~2) */}
+          <line x1={gridCx(3)} y1={gridCy(0)} x2={gridCx(5)} y2={gridCy(2)} />
+          <line x1={gridCx(5)} y1={gridCy(0)} x2={gridCx(3)} y2={gridCy(2)} />
+          {/* 초 궁성 대각선 (rank 7~9) */}
+          <line x1={gridCx(3)} y1={gridCy(7)} x2={gridCx(5)} y2={gridCy(9)} />
+          <line x1={gridCx(5)} y1={gridCy(7)} x2={gridCx(3)} y2={gridCy(9)} />
+        </g>
 
-      <g className={animateViewpointChange ? "janggi-anim" : undefined}>
+        <g>
         {Array.from({ length: RANKS }).flatMap((_, rank) =>
           Array.from({ length: FILES }).map((_, file) => {
             const sq: Square = { file, rank };
-            const v = toViewCoord(sq, viewpoint);
             const key = `${file}-${rank}`;
             const piece = pieceAt(board, sq);
             const isSelected =
@@ -116,8 +122,8 @@ export function JanggiBoardSvg({
             const isCheckedKing =
               piece !== null && piece.type === "king" && piece.side === checkedSide;
 
-            const tx = gridCx(v.viewFile);
-            const ty = gridCy(v.viewRank);
+            const tx = gridCx(file);
+            const ty = gridCy(rank);
 
             const ariaLabel = piece
               ? `${piece.side === "han" ? "한" : "초"} ${pieceTypeLabel(piece.type)} ${fileChar(file)}${rank}`
@@ -126,12 +132,7 @@ export function JanggiBoardSvg({
             return (
               <g
                 key={key}
-                transform={`translate(${tx} ${ty})`}
-                style={{
-                  transition: animateViewpointChange
-                    ? "transform 250ms ease-out"
-                    : undefined,
-                }}
+                transform={`translate(${tx} ${ty}) rotate(${pieceRotate})`}
                 role="gridcell"
                 aria-label={ariaLabel}
               >
@@ -190,6 +191,7 @@ export function JanggiBoardSvg({
             );
           }),
         )}
+        </g>
       </g>
     </svg>
   );
