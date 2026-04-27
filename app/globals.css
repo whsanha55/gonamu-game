@@ -261,9 +261,13 @@ body {
   word-break: keep-all;
 }
 
+.board-anim {
+  transition: transform 250ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .janggi-anim,
-  .janggi-anim * {
+  .board-anim,
+  .board-anim * {
     transition: none !important;
     animation: none !important;
   }
