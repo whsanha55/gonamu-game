@@ -133,6 +133,7 @@ export function JanggiBoardSvg({
               <g
                 key={key}
                 transform={`translate(${tx} ${ty}) rotate(${pieceRotate})`}
+                className={animate ? "board-anim" : undefined}
                 role="gridcell"
                 aria-label={ariaLabel}
               >

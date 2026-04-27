@@ -9,10 +9,11 @@ describe("computeRotation", () => {
     expect(r.boardTransform).toBe("");
   });
 
-  it("shouldRotate=true면 180° 회전", () => {
+  it("shouldRotate=true면 보드 +180°, 기물 -180°(역방향) 회전", () => {
     const r = computeRotation(true, 560, 624);
     expect(r.boardRotate).toBe(180);
-    expect(r.pieceRotate).toBe(180);
+    // 기물 카운터 회전은 보드와 반대 방향이어야 transition 보간 도중에도 정방향 유지
+    expect(r.pieceRotate).toBe(-180);
     expect(r.boardTransform).toBe("rotate(180, 280, 312)");
   });
 
