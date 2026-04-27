@@ -17,6 +17,7 @@ export interface GameConfig {
   preview: ComponentType<PreviewProps>;
   boardCols: number;
   boardRows: number;
+  rotationEnabled: boolean;
 }
 
 export const GAMES: Record<GameId, GameConfig> = {
@@ -28,6 +29,7 @@ export const GAMES: Record<GameId, GameConfig> = {
     preview: MiniJanggiPreview,
     boardCols: 9,
     boardRows: 10,
+    rotationEnabled: true,
   },
   omok: {
     id: "omok",
@@ -37,6 +39,7 @@ export const GAMES: Record<GameId, GameConfig> = {
     preview: MiniOmokPreview,
     boardCols: 15,
     boardRows: 15,
+    rotationEnabled: false,
   },
   chess: {
     id: "chess",
@@ -46,6 +49,7 @@ export const GAMES: Record<GameId, GameConfig> = {
     preview: MiniChessPreview,
     boardCols: 8,
     boardRows: 8,
+    rotationEnabled: true,
   },
 };
 
