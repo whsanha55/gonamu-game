@@ -3,6 +3,7 @@
 import type { GameState, Outcome, Side } from "@/lib/janggi/types";
 import { CAPTURE_ORDER, capturedBy } from "@/lib/janggi/captures";
 import { PieceView } from "./PieceView";
+import { useBoardMode } from "@/hooks/useBoardMode";
 
 export interface TurnBarProps {
   state: GameState;
@@ -70,6 +71,7 @@ function Captures({ state, capturer }: CapturesProps) {
 }
 
 export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
+  const { rotationOn, toggleRotation } = useBoardMode();
   const ended = state.outcome !== null;
 
   return (
@@ -98,6 +100,25 @@ export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
         <Captures state={state} capturer="cho" />
       </div>
       <div style={{ display: "flex", gap: 8 }}>
+        <button
+          type="button"
+          onClick={toggleRotation}
+          title={rotationOn ? "보드 회전 끄기" : "보드 회전 켜기"}
+          style={{
+            background: "none",
+            border: "1px solid",
+            borderColor: rotationOn ? "var(--ink)" : "var(--line)",
+            borderRadius: 6,
+            padding: "4px 8px",
+            cursor: "pointer",
+            fontSize: 14,
+            lineHeight: 1,
+            color: rotationOn ? "var(--ink)" : "var(--ink-3)",
+            opacity: rotationOn ? 1 : 0.5,
+          }}
+        >
+          ↻
+        </button>
         {ended ? (
           <button type="button" className="btn sm primary" onClick={onRestart}>
             다시 시작
