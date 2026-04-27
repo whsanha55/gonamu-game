@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Fraunces } from "next/font/google";
-import { Tweaks } from "@/components/ui/Tweaks";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,7 +38,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col">
         {children}
-        <Tweaks />
       </body>
     </html>
   );
