@@ -32,6 +32,7 @@ describe("BoardLayoutSwitch", () => {
     mocked.mockReturnValue({
       mode: "auto",
       effective: "single-rotate",
+      rotationOn: true,
       setMode: vi.fn(),
     });
     const { container } = render(
@@ -45,13 +46,14 @@ describe("BoardLayoutSwitch", () => {
       />,
     );
     expect(container.querySelectorAll('[role="grid"]').length).toBe(1);
-    expect(container.querySelector(".janggi-anim")).not.toBeNull();
+    expect(container.querySelector(".board-anim")).not.toBeNull();
   });
 
   it("effective=single-fixed → 보드 1개 + 애니메이션 없음", () => {
     mocked.mockReturnValue({
       mode: "single-fixed",
       effective: "single-fixed",
+      rotationOn: false,
       setMode: vi.fn(),
     });
     const { container } = render(
@@ -65,6 +67,6 @@ describe("BoardLayoutSwitch", () => {
       />,
     );
     expect(container.querySelectorAll('[role="grid"]').length).toBe(1);
-    expect(container.querySelector(".janggi-anim")).toBeNull();
+    expect(container.querySelector(".board-anim")).toBeNull();
   });
 });

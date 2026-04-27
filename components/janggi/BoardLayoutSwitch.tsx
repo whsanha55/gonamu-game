@@ -44,7 +44,6 @@ export function BoardLayoutSwitch({
       onSquareClick={onSquareClick}
       onResign={onResign}
       onRestart={onRestart}
-      rotateOnTurn={effective === "single-rotate"}
     />
   );
 }

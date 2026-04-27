@@ -8,7 +8,7 @@ describe("JanggiBoardSvg", () => {
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="cho"
+        shouldRotate={false}
         selectedSquare={null}
         legalMoves={[]}
         onSquareClick={() => {}}
@@ -17,12 +17,12 @@ describe("JanggiBoardSvg", () => {
     expect(container.querySelectorAll('[data-square]').length).toBeGreaterThanOrEqual(90);
   });
 
-  it("빈 칸 클릭 시 원본 Square 좌표를 전달 (viewpoint=han 이어도 원본 좌표)", () => {
+  it("빈 칸 클릭 시 원본 Square 좌표를 전달 (shouldRotate=true 여도 원본 좌표)", () => {
     const onClick = vi.fn();
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="han"
+        shouldRotate={true}
         selectedSquare={null}
         legalMoves={[]}
         onSquareClick={onClick}
@@ -39,7 +39,7 @@ describe("JanggiBoardSvg", () => {
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="cho"
+        shouldRotate={false}
         disabled
         selectedSquare={null}
         legalMoves={[]}
@@ -56,7 +56,7 @@ describe("JanggiBoardSvg", () => {
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="cho"
+        shouldRotate={false}
         selectedSquare={null}
         legalMoves={[]}
         onSquareClick={onClick}
@@ -73,7 +73,7 @@ describe("JanggiBoardSvg", () => {
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="cho"
+        shouldRotate={false}
         selectedSquare={null}
         legalMoves={[]}
         onSquareClick={() => {}}
@@ -88,7 +88,7 @@ describe("JanggiBoardSvg", () => {
     const { container } = render(
       <JanggiBoardSvg
         board={initialBoard()}
-        viewpoint="cho"
+        shouldRotate={false}
         selectedSquare={{ file: 0, rank: 3 }}
         legalMoves={[{ from: { file: 0, rank: 3 }, to: { file: 0, rank: 4 } }]}
         onSquareClick={() => {}}

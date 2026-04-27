@@ -1,6 +1,7 @@
 "use client";
 
-import type { GameState, Move, Side, Square } from "@/lib/janggi/types";
+import { useBoardMode } from "@/hooks/useBoardMode";
+import type { GameState, Move, Square } from "@/lib/janggi/types";
 import { JanggiBoardSvg } from "./JanggiBoardSvg";
 import { TurnBar } from "./TurnBar";
 
@@ -11,7 +12,6 @@ export interface RotatingBoardLayoutProps {
   onSquareClick: (sq: Square) => void;
   onResign: () => void;
   onRestart: () => void;
-  rotateOnTurn: boolean;
 }
 
 export function RotatingBoardLayout({
@@ -21,21 +21,23 @@ export function RotatingBoardLayout({
   onSquareClick,
   onResign,
   onRestart,
-  rotateOnTurn,
 }: RotatingBoardLayoutProps) {
-  const viewpoint: Side = rotateOnTurn ? state.turn : "han";
+  const { rotationOn } = useBoardMode();
+  const shouldRotate = rotationOn && state.turn === "han";
+  const animate = rotationOn;
   const disabled = state.outcome !== null;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <div style={{ flex: 1, padding: 12 }}>
         <JanggiBoardSvg
           board={state.board}
-          viewpoint={viewpoint}
+          shouldRotate={shouldRotate}
+          animate={animate}
           selectedSquare={selectedSquare}
           legalMoves={legalMoves}
           disabled={disabled}
           onSquareClick={onSquareClick}
-          animateViewpointChange={rotateOnTurn}
         />
       </div>
       <TurnBar state={state} onResign={onResign} onRestart={onRestart} />

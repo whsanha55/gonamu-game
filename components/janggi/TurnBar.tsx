@@ -3,6 +3,7 @@
 import type { GameState, Outcome, Side } from "@/lib/janggi/types";
 import { CAPTURE_ORDER, capturedBy } from "@/lib/janggi/captures";
 import { PieceView } from "./PieceView";
+import { useBoardMode } from "@/hooks/useBoardMode";
 
 export interface TurnBarProps {
   state: GameState;
@@ -70,6 +71,7 @@ function Captures({ state, capturer }: CapturesProps) {
 }
 
 export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
+  const { rotationOn, toggleRotation } = useBoardMode();
   const ended = state.outcome !== null;
 
   return (
@@ -98,12 +100,55 @@ export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
         <Captures state={state} capturer="cho" />
       </div>
       <div style={{ display: "flex", gap: 8 }}>
+        <button
+          type="button"
+          onClick={toggleRotation}
+          aria-pressed={rotationOn ? "true" : "false"}
+          aria-label={
+            rotationOn
+              ? "보드 회전 끄기 (현재: 차례마다 자동 회전)"
+              : "보드 회전 켜기 (한 시점 고정)"
+          }
+          title={
+            rotationOn
+              ? "차례마다 보드를 자기 시점으로 자동 회전합니다. 클릭하면 끕니다."
+              : "보드 회전이 꺼져 있습니다. 클릭하면 차례마다 자동 회전합니다."
+          }
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 4,
+            background: "none",
+            border: "1px solid",
+            borderColor: rotationOn ? "var(--ink)" : "var(--line)",
+            borderRadius: 6,
+            padding: "4px 8px",
+            cursor: "pointer",
+            fontSize: 13,
+            lineHeight: 1,
+            color: rotationOn ? "var(--ink)" : "var(--ink-3)",
+            opacity: rotationOn ? 1 : 0.55,
+          }}
+        >
+          <span aria-hidden style={{ fontSize: 14 }}>↻</span>
+          <span>회전</span>
+        </button>
         {ended ? (
-          <button type="button" className="btn sm primary" onClick={onRestart}>
+          <button
+            type="button"
+            className="btn sm primary"
+            onClick={onRestart}
+            title="현재 대국을 끝내고 처음부터 다시 시작합니다"
+          >
             다시 시작
           </button>
         ) : (
-          <button type="button" className="btn sm ghost" onClick={onResign}>
+          <button
+            type="button"
+            className="btn sm ghost"
+            onClick={onResign}
+            title={`${sideLabel(state.turn)} 측이 대국을 포기합니다 (상대편 승리)`}
+          >
             기권
           </button>
         )}
