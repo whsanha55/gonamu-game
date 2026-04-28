@@ -189,7 +189,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
           </Chip>
           {!ws.connected && <Chip variant="default">연결 끊김</Chip>}
         </div>
-        {isWaiting && <InviteSection code={room.code} />}
+        {isWaiting && <InviteSection game={game} code={room.code} />}
       </div>
 
       <AdSlot label="Ad · Leaderboard" w="100%" h={60} />

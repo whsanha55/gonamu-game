@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import type { GameId } from "@/lib/games";
 
 interface InviteSectionProps {
+  game: GameId;
   code: string;
 }
 
-export function InviteSection({ code }: InviteSectionProps) {
+export function InviteSection({ game, code }: InviteSectionProps) {
   const [copied, setCopied] = useState(false);
 
-  const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/janggi/room/${code}`;
+  const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/${game}/room/${code}`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(inviteUrl);
