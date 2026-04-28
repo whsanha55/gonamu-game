@@ -23,34 +23,32 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isCreating = code === "_create";
+  const queryName = searchParams.get("name") || "";
   const [playerName, setPlayerName] = useState("");
   const [joined, setJoined] = useState(false);
 
-  const actualName = isCreating
-    ? (searchParams.get("name") || "")
-    : "";
-
   const resolvedCode = isCreating ? "NEW" : code;
-  const resolvedName = isCreating ? actualName : playerName;
+  const resolvedName = queryName || playerName;
 
   const ws = useRoomWs(
     joined ? resolvedCode : "",
     joined ? resolvedName : "",
   );
 
-  // 방 생성 시 실제 코드를 받으면 URL 업데이트
+  // 방 생성 시 실제 코드를 받으면 URL 업데이트 (재마운트 시 자동 참가 유지를 위해 name 쿼리 유지)
   useEffect(() => {
     if (isCreating && ws.room && ws.room.code !== "_create" && ws.room.code !== "NEW") {
-      router.replace(`/play/${game}/room/${ws.room.code}`);
+      const nameQuery = resolvedName ? `?name=${encodeURIComponent(resolvedName)}` : "";
+      router.replace(`/play/${game}/room/${ws.room.code}${nameQuery}`);
     }
-  }, [isCreating, ws.room, game, router]);
+  }, [isCreating, ws.room, game, router, resolvedName]);
 
-  // 이미 이름이 있는 경우 (방 만들기에서 넘어옴) 자동 참가
+  // 이미 이름이 있는 경우 (방 만들기 또는 name 쿼리로 진입) 자동 참가
   useEffect(() => {
-    if (isCreating && actualName && !joined) {
+    if (queryName && !joined) {
       setJoined(true);
     }
-  }, [isCreating, actualName, joined]);
+  }, [queryName, joined]);
 
   // RoomState → GameState 변환 (multiplayer prop용). early return 이전에 호출해야 Hook 순서 안정.
   const janggiState = useMemo<GameState | null>(
