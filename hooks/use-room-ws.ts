@@ -23,7 +23,7 @@ export interface UseRoomWsReturn {
   resign: () => void;
 }
 
-export function useRoomWs(code: string, name: string): UseRoomWsReturn {
+export function useRoomWs(code: string, name: string, game?: "janggi" | "omok"): UseRoomWsReturn {
   const wsRef = useRef<WebSocket | null>(null);
   const pingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [room, setRoom] = useState<RoomState | null>(null);
@@ -63,7 +63,9 @@ export function useRoomWs(code: string, name: string): UseRoomWsReturn {
 
     ws.onopen = () => {
       setConnected(true);
-      ws.send(JSON.stringify({ type: "join", code, name }));
+      const joinMsg: Record<string, unknown> = { type: "join", code, name };
+      if (game) joinMsg.game = game;
+      ws.send(JSON.stringify(joinMsg));
     };
 
     ws.onmessage = (event) => {
@@ -124,7 +126,7 @@ export function useRoomWs(code: string, name: string): UseRoomWsReturn {
       ws.close();
       wsRef.current = null;
     };
-  }, [code, name]);
+  }, [code, name, game]);
 
   return { room, messages, connected, myRole, sendMove, sendChat, sendFormation, resign };
 }
