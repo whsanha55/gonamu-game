@@ -21,6 +21,7 @@ app.prepare().then(() => {
   const connectionManager = new ConnectionManager(roomStore);
 
   const wss = new WebSocketServer({ noServer: true });
+  const nextUpgrade = app.getUpgradeHandler();
 
   server.on("upgrade", (req, socket, head) => {
     const { pathname } = parse(req.url!, true);
@@ -29,7 +30,7 @@ app.prepare().then(() => {
         wss.emit("connection", ws, req);
       });
     } else {
-      socket.destroy();
+      nextUpgrade(req, socket, head);
     }
   });
 
