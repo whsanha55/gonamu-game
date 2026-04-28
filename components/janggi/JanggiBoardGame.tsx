@@ -81,6 +81,13 @@ export function JanggiBoardGame({ chatSlot, multiplayer }: JanggiBoardGameProps)
           onSquareClick={g.selectSquare}
           onResign={g.resignCurrent}
           onRestart={g.restart}
+          perspective={
+            multiplayer
+              ? multiplayer.myRole === "han"
+                ? "han"
+                : "cho"
+              : undefined
+          }
         />
       </main>
       <aside className="janggi-room-aside">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useBoardMode } from "@/hooks/useBoardMode";
-import type { GameState, Move, Square } from "@/lib/janggi/types";
+import type { GameState, Move, Side, Square } from "@/lib/janggi/types";
 import { JanggiBoardSvg } from "./JanggiBoardSvg";
 import { TurnBar } from "./TurnBar";
 
@@ -12,6 +12,8 @@ export interface RotatingBoardLayoutProps {
   onSquareClick: (sq: Square) => void;
   onResign: () => void;
   onRestart: () => void;
+  /** 주어지면 turn에 따른 회전 대신 이 시점으로 고정 (멀티플레이/관전). */
+  perspective?: Side;
 }
 
 export function RotatingBoardLayout({
@@ -21,10 +23,13 @@ export function RotatingBoardLayout({
   onSquareClick,
   onResign,
   onRestart,
+  perspective,
 }: RotatingBoardLayoutProps) {
   const { rotationOn } = useBoardMode();
-  const shouldRotate = rotationOn && state.turn === "han";
-  const animate = rotationOn;
+  const shouldRotate = perspective
+    ? perspective === "han"
+    : rotationOn && state.turn === "han";
+  const animate = perspective ? false : rotationOn;
   const disabled = state.outcome !== null;
 
   return (
