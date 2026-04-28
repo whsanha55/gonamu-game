@@ -38,6 +38,7 @@ export function RotatingBoardLayout({
         style={{
           flex: 1,
           minHeight: 0,
+          minWidth: 0,
           padding: 12,
           display: "flex",
           justifyContent: "center",
@@ -47,12 +48,12 @@ export function RotatingBoardLayout({
       >
         <div
           style={{
-            // 보드 viewBox 비율(파일 9 × 행 10 + padding) 유지하면서 부모 box 안에 fit
+            // 보드 viewBox 비율(파일 9 × 행 10 + padding) 유지하면서 부모 box 안에 fit.
+            // height/width를 둘 다 100%로 시작하지 않는 게 핵심 — aspect-ratio + max-* 조합으로
+            // 가로/세로 중 더 빠듯한 쪽에 맞춰 비율 보존.
             aspectRatio: "568 / 624",
-            maxHeight: "100%",
-            maxWidth: "100%",
             height: "100%",
-            display: "flex",
+            maxWidth: "100%",
           }}
         >
           <JanggiBoardSvg
