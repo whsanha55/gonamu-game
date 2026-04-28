@@ -83,13 +83,16 @@ export function JanggiBoardSvg({
       aria-rowcount={RANKS}
       aria-colcount={FILES}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      width="100%"
+      preserveAspectRatio="xMidYMid meet"
       style={{
         background: "var(--color-board)",
         borderRadius: 6,
         border: "2px solid var(--color-board-line)",
         opacity: disabled ? 0.6 : 1,
         pointerEvents: disabled ? "none" : "auto",
+        width: "100%",
+        height: "100%",
+        display: "block",
       }}
     >
       <g transform={boardTransform} className={animate ? "board-anim" : undefined}>

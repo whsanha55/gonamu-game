@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { useJanggiGame } from "@/hooks/useJanggiGame";
-import type { Outcome } from "@/lib/janggi/types";
+import type { MultiplayerCallbacks, MyRole } from "@/hooks/useJanggiGame";
+import type { GameState, Outcome } from "@/lib/janggi/types";
 import { BoardLayoutSwitch } from "./BoardLayoutSwitch";
 import { FormationSelector } from "./FormationSelector";
 import { MoveList } from "./MoveList";
@@ -10,6 +11,11 @@ import { MoveList } from "./MoveList";
 export interface JanggiBoardGameProps {
   /** 오른쪽 사이드바 하단에 끼워 넣을 슬롯 (보통 ChatPanel). */
   chatSlot?: ReactNode;
+  multiplayer?: {
+    gameState: GameState | null;
+    callbacks: MultiplayerCallbacks;
+    myRole: MyRole;
+  };
 }
 
 function outcomeBanner(o: Outcome): string {
@@ -19,8 +25,16 @@ function outcomeBanner(o: Outcome): string {
   return `${w} 승 — ${k}`;
 }
 
-export function JanggiBoardGame({ chatSlot }: JanggiBoardGameProps = {}) {
-  const g = useJanggiGame();
+export function JanggiBoardGame({ chatSlot, multiplayer }: JanggiBoardGameProps) {
+  const g = useJanggiGame(
+    multiplayer
+      ? {
+          externalState: multiplayer.gameState,
+          callbacks: multiplayer.callbacks,
+          myRole: multiplayer.myRole,
+        }
+      : undefined,
+  );
 
   if (g.phase === "formation-first" || g.phase === "formation-second") {
     return (
@@ -67,6 +81,13 @@ export function JanggiBoardGame({ chatSlot }: JanggiBoardGameProps = {}) {
           onSquareClick={g.selectSquare}
           onResign={g.resignCurrent}
           onRestart={g.restart}
+          perspective={
+            multiplayer
+              ? multiplayer.myRole === "han"
+                ? "han"
+                : "cho"
+              : undefined
+          }
         />
       </main>
       <aside className="janggi-room-aside">

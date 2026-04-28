@@ -1,11 +1,40 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Chip, Dot } from "@/components/ui/Chip";
 import { AdSlot } from "@/components/ui/AdSlot";
 import type { GameId } from "@/lib/games";
 import { GAMES } from "@/lib/games";
+import type { GameState } from "@/lib/janggi/types";
+import { type Chim, type Side, CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
+import { FormationSelector } from "@/components/janggi/FormationSelector";
+import { PieceView } from "@/components/janggi/PieceView";
 import { ChatPanel } from "./ChatPanel";
+import { InviteSection } from "./InviteSection";
+import { useRoomWs } from "@/hooks/use-room-ws";
+import { randomNickname } from "@/lib/random-name";
+
+function chimPieces(chim: Chim, side: Side) {
+  const ch = { 상: "elephant", 마: "horse" } as const;
+  return [0, 1, 2, 3].map((i) => ({
+    type: ch[chim[i] as keyof typeof ch],
+    side,
+  }));
+}
+
+function OpponentFormationPreview({ chim, side }: { chim: Chim; side: Side }) {
+  return (
+    <svg viewBox="-70 -24 140 48" width={100} height={34}>
+      {chimPieces(chim, side).map((p, i) => (
+        <g key={i} transform={`translate(${-52 + i * 34} 0)`}>
+          <PieceView piece={p} variant="preview" />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 interface RoomClientProps {
   game: GameId;
@@ -14,6 +43,78 @@ interface RoomClientProps {
 
 export function RoomClient({ game, code }: RoomClientProps) {
   const config = GAMES[game];
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const isCreating = code === "_create";
+  const queryName = searchParams.get("name") || "";
+  const [playerName, setPlayerName] = useState("");
+  const [joined, setJoined] = useState(false);
+
+  const resolvedCode = isCreating ? "NEW" : code;
+  const resolvedName = queryName || playerName;
+
+  const ws = useRoomWs(
+    joined ? resolvedCode : "",
+    joined ? resolvedName : "",
+  );
+
+  // 방 생성 시 실제 코드를 받으면 URL 업데이트 (재마운트 시 자동 참가 유지를 위해 name 쿼리 유지)
+  useEffect(() => {
+    if (isCreating && ws.room && ws.room.code !== "_create" && ws.room.code !== "NEW") {
+      const nameQuery = resolvedName ? `?name=${encodeURIComponent(resolvedName)}` : "";
+      router.replace(`/play/${game}/room/${ws.room.code}${nameQuery}`);
+    }
+  }, [isCreating, ws.room, game, router, resolvedName]);
+
+  // 이름이 있는 경우 자동 참가. 초대 링크로 진입한 경우(쿼리 없음)에도 난수 닉네임으로 자동 참가.
+  useEffect(() => {
+    if (joined) return;
+    if (queryName) {
+      setJoined(true);
+    } else if (!isCreating) {
+      setPlayerName(randomNickname());
+      setJoined(true);
+    }
+  }, [queryName, joined, isCreating]);
+
+  // RoomState → GameState 변환 (multiplayer prop용). early return 이전에 호출해야 Hook 순서 안정.
+  const janggiState = useMemo<GameState | null>(
+    () =>
+      ws.room
+        ? {
+            setup: DEFAULT_SETUP,
+            board: ws.room.board,
+            turn: ws.room.turn,
+            history: ws.room.history,
+            outcome: ws.room.outcome,
+          }
+        : null,
+    [ws.room],
+  );
+
+  // WebSocket 연결 전
+  if (!ws.room) {
+    return (
+      <div
+        className="flex items-center justify-center"
+        style={{ height: "calc(100vh - 60px)" }}
+      >
+        <div className="muted">연결 중...</div>
+      </div>
+    );
+  }
+
+  const { room } = ws;
+  const isWaiting = room.phase === "waiting";
+  const isFormation = room.phase === "formation";
+  const myRole = ws.myRole;
+  const isPlayer = myRole === "cho" || myRole === "han";
+  const myFormation =
+    isPlayer && (myRole === "cho" || myRole === "han")
+      ? room.formations[myRole]
+      : null;
+  const opponentRole = myRole === "cho" ? "han" : myRole === "han" ? "cho" : null;
+  const opponentFormation = opponentRole ? room.formations[opponentRole] : null;
 
   return (
     <div
@@ -34,18 +135,105 @@ export function RoomClient({ game, code }: RoomClientProps) {
       >
         <div className="row gap-8">
           <Chip>{config.name}</Chip>
-          <span className="mono small muted">{code}</span>
+          <span className="mono small muted">{room.code}</span>
           <Chip variant="live">
             <Dot pulse style={{ color: "var(--accent)" }} />
             LIVE
           </Chip>
+          {!ws.connected && <Chip variant="default">연결 끊김</Chip>}
         </div>
+        {isWaiting && <InviteSection code={room.code} />}
       </div>
 
       <AdSlot label="Ad · Leaderboard" w="100%" h={60} />
 
-      {game === "janggi" ? (
-        <JanggiBoardGame chatSlot={<ChatPanel />} />
+      {isWaiting ? (
+        <div
+          className="flex flex-col items-center justify-center"
+          style={{ flex: 1, gap: 16 }}
+        >
+          <div style={{ fontSize: 16, fontWeight: 500 }}>상대를 기다리는 중...</div>
+          <div className="muted small">초대 링크를 친구에게 공유하세요</div>
+          {room.players.cho && (
+            <div className="small">
+              {room.players.cho.name} (초) 대기 중
+            </div>
+          )}
+        </div>
+      ) : isFormation ? (
+        <div
+          className="flex flex-col items-center justify-center"
+          style={{ flex: 1, gap: 16, padding: 16 }}
+        >
+          {!isPlayer ? (
+            <div className="muted small">두 플레이어가 포진을 선택하는 중…</div>
+          ) : myRole === "han" ? (
+            myFormation ? (
+              <>
+                <div style={{ fontSize: 16, fontWeight: 500 }}>
+                  내 포진: {CHIM_NAMES[myFormation]} ({myFormation})
+                </div>
+                <div className="muted small">초의 포진 선택을 기다리는 중…</div>
+              </>
+            ) : (
+              <FormationSelector
+                side="han"
+                onSelect={(c) => ws.sendFormation(c)}
+              />
+            )
+          ) : myFormation ? (
+            <>
+              <div style={{ fontSize: 16, fontWeight: 500 }}>
+                내 포진: {CHIM_NAMES[myFormation]} ({myFormation})
+              </div>
+              <div className="muted small">게임을 시작합니다…</div>
+            </>
+          ) : opponentFormation ? (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "10px 16px",
+                  borderRadius: 8,
+                  border: "1px solid var(--line-2)",
+                  background: "var(--bg-2)",
+                }}
+              >
+                <span style={{ fontSize: 14 }}>
+                  한 포진:
+                </span>
+                <OpponentFormationPreview chim={opponentFormation} side="han" />
+                <span style={{ fontWeight: 600, fontSize: 14 }}>
+                  {CHIM_NAMES[opponentFormation]} ({opponentFormation})
+                </span>
+              </div>
+              <FormationSelector
+                side="cho"
+                onSelect={(c) => ws.sendFormation(c)}
+              />
+            </>
+          ) : (
+            <div className="muted small">한의 포진 선택을 기다리는 중…</div>
+          )}
+        </div>
+      ) : game === "janggi" ? (
+        <JanggiBoardGame
+          chatSlot={<ChatPanel />}
+          multiplayer={
+            janggiState
+              ? {
+                  gameState: janggiState,
+                  callbacks: {
+                    onMove: ws.sendMove,
+                    onResign: ws.resign,
+                  },
+                  myRole: ws.myRole,
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className="janggi-room-body">
           <main className="janggi-room-main">
