@@ -95,3 +95,18 @@ export function placeStone(state: GameState, pos: Position): GameState | null {
 export function isDraw(state: GameState): boolean {
   return state.moveCount === SIZE * SIZE && state.outcome === null;
 }
+
+export function encodeOmokMove(pos: Position): string {
+  return `${pos.row},${pos.col}`;
+}
+
+export function decodeOmokMove(s: string): Position {
+  const parts = s.split(",");
+  if (parts.length !== 2) throw new Error(`잘못된 오목 수 형식: '${s}'`);
+  const row = Number.parseInt(parts[0]!, 10);
+  const col = Number.parseInt(parts[1]!, 10);
+  if (Number.isNaN(row) || Number.isNaN(col)) {
+    throw new Error(`잘못된 오목 수 형식: '${s}'`);
+  }
+  return { row, col };
+}

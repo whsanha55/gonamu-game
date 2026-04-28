@@ -1,7 +1,7 @@
 // lib/omok/engine.test.ts
 
 import { describe, expect, it } from "vitest";
-import { cellAt, checkWin, createBoard, createInitialState, isValidPosition, oppositeStone, placeStone, isDraw, SIZE } from "./engine";
+import { cellAt, checkWin, createBoard, createInitialState, isValidPosition, oppositeStone, placeStone, isDraw, SIZE, encodeOmokMove, decodeOmokMove } from "./engine";
 import type { GameState, Stone } from "./types";
 import { makeBoard, pos, stateOf } from "./test-utils";
 
@@ -234,5 +234,29 @@ describe("isDraw", () => {
       history: [],
     };
     expect(isDraw(state)).toBe(false);
+  });
+});
+
+describe("encodeOmokMove / decodeOmokMove", () => {
+  it("좌표를 인코딩/디코딩한다", () => {
+    const p = pos(7, 3);
+    const encoded = encodeOmokMove(p);
+    expect(encoded).toBe("7,3");
+    expect(decodeOmokMove(encoded)).toEqual(p);
+  });
+
+  it("원점", () => {
+    expect(encodeOmokMove(pos(0, 0))).toBe("0,0");
+    expect(decodeOmokMove("0,0")).toEqual(pos(0, 0));
+  });
+
+  it("끝점", () => {
+    expect(encodeOmokMove(pos(14, 14))).toBe("14,14");
+    expect(decodeOmokMove("14,14")).toEqual(pos(14, 14));
+  });
+
+  it("잘못된 형식은 에러", () => {
+    expect(() => decodeOmokMove("abc")).toThrow();
+    expect(() => decodeOmokMove("7")).toThrow();
   });
 });
