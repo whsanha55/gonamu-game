@@ -65,9 +65,9 @@ export function RoomClient({ game, code }: RoomClientProps) {
   useEffect(() => {
     if (isCreating && ws.room && ws.room.code !== "_create" && ws.room.code !== "NEW") {
       const nameQuery = resolvedName ? `?name=${encodeURIComponent(resolvedName)}` : "";
-      router.replace(`/play/${game}/room/${ws.room.code}${nameQuery}`);
+      router.replace(`/play/${ws.room.game}/room/${ws.room.code}${nameQuery}`);
     }
-  }, [isCreating, ws.room, game, router, resolvedName]);
+  }, [isCreating, ws.room, router, resolvedName]);
 
   // 이름이 있는 경우 자동 참가. 초대 링크로 진입한 경우(쿼리 없음)에도 난수 닉네임으로 자동 참가.
   useEffect(() => {
