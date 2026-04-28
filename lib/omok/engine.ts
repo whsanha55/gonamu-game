@@ -70,3 +70,28 @@ export function checkWin(board: Board, pos: Position): Outcome | null {
 
   return null;
 }
+
+export function placeStone(state: GameState, pos: Position): GameState | null {
+  if (state.outcome !== null) return null;
+  if (!isValidPosition(pos)) return null;
+  if (cellAt(state.board, pos) !== 0) return null;
+
+  const nextBoard: Cell[][] = state.board.map((row) => [...row]);
+  nextBoard[pos.row]![pos.col] = state.turn;
+  const board = nextBoard as Board;
+
+  const outcome = checkWin(board, pos);
+
+  return {
+    board,
+    turn: outcome ? state.turn : oppositeStone(state.turn),
+    lastMove: pos,
+    moveCount: state.moveCount + 1,
+    outcome,
+    history: [...state.history, pos],
+  };
+}
+
+export function isDraw(state: GameState): boolean {
+  return state.moveCount === SIZE * SIZE && state.outcome === null;
+}
