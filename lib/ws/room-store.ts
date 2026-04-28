@@ -1,0 +1,453 @@
+import {
+  decodeMove,
+  makeMove,
+  newGame,
+  resign as resignGame,
+} from "@/lib/janggi/game";
+import { opposite } from "@/lib/janggi/board";
+import type { GameState, Outcome, Side } from "@/lib/janggi/types";
+import {
+  type RoomState,
+  type PlayerInfo,
+  type ServerMessage,
+  makeStateMsg,
+  makeChatMsg,
+  makeGameoverMsg,
+  makeSpectatorJoinedMsg,
+  makeErrorMsg,
+  serialize,
+} from "./protocol";
+
+const CODE_CHARSET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const CODE_LENGTH = 6;
+const IDLE_TTL_MS = 10 * 60 * 1000;
+const AWAY_TIMEOUT_MS = 30 * 1000;
+const DISCONNECT_TIMEOUT_MS = 30 * 1000;
+const GC_INTERVAL_MS = 60 * 1000;
+const GAMEOVER_LINGER_MS = 60 * 1000;
+
+interface ServerPlayer {
+  name: string;
+  ws: any;
+  away: boolean;
+}
+
+interface ServerRoom {
+  code: string;
+  game: "janggi";
+  gameState: GameState;
+  players: { cho: ServerPlayer | null; han: ServerPlayer | null };
+  spectators: ServerPlayer[];
+  lastActivity: number;
+  awayTimers: Map<Side, NodeJS.Timeout>;
+  disconnectTimers: Map<Side, NodeJS.Timeout>;
+  ended: boolean;
+  endedAt: number | null;
+}
+
+interface Connection {
+  code: string;
+  role: "cho" | "han" | "spectator";
+  name: string;
+}
+
+export interface JoinResult {
+  roomCode: string;
+  role: "cho" | "han" | "spectator";
+  error?: string;
+}
+
+function generateCode(existing: Set<string>): string {
+  let code: string;
+  do {
+    code = "";
+    for (let i = 0; i < CODE_LENGTH; i++) {
+      code += CODE_CHARSET[Math.floor(Math.random() * CODE_CHARSET.length)];
+    }
+  } while (existing.has(code));
+  return code;
+}
+
+function toPlayerInfo(sp: ServerPlayer | null): PlayerInfo | null {
+  if (!sp) return null;
+  return { name: sp.name, away: sp.away };
+}
+
+function serializeRoom(room: ServerRoom): RoomState {
+  const gs = room.gameState;
+  const phase = room.ended
+    ? "ended"
+    : room.players.cho && room.players.han
+      ? "playing"
+      : "waiting";
+
+  return {
+    code: room.code,
+    game: room.game,
+    phase,
+    players: {
+      cho: toPlayerInfo(room.players.cho),
+      han: toPlayerInfo(room.players.han),
+    },
+    spectators: room.spectators.map((s) => ({ name: s.name })),
+    board: gs.board as RoomState["board"],
+    turn: gs.turn,
+    history: [...gs.history],
+    outcome: gs.outcome,
+  };
+}
+
+export class RoomStore {
+  private rooms = new Map<string, ServerRoom>();
+  private connections = new Map<any, Connection>();
+  private gcTimer: NodeJS.Timeout | null = null;
+
+  constructor() {
+    this.gcTimer = setInterval(() => this.gc(), GC_INTERVAL_MS);
+  }
+
+  destroy(): void {
+    if (this.gcTimer) {
+      clearInterval(this.gcTimer);
+      this.gcTimer = null;
+    }
+  }
+
+  joinRoom(code: string, name: string, ws: any): JoinResult {
+    if (code === "NEW") {
+      return this.createAndJoin(name, ws);
+    }
+
+    const room = this.rooms.get(code);
+    if (!room) {
+      return { roomCode: code, role: "spectator", error: "존재하지 않는 방입니다" };
+    }
+
+    if (room.ended) {
+      return { roomCode: code, role: "spectator", error: "이미 종료된 방입니다" };
+    }
+
+    room.lastActivity = Date.now();
+
+    // 같은 이름으로 재접속
+    for (const side of ["cho", "han"] as const) {
+      const player = room.players[side];
+      if (player && player.name === name && !player.ws) {
+        player.ws = ws;
+        player.away = false;
+        this.clearDisconnectTimer(room, side);
+        this.connections.set(ws, { code, role: side, name });
+        this.send(ws, makeStateMsg(serializeRoom(room)));
+        this.broadcastRoom(room, ws);
+        return { roomCode: code, role: side };
+      }
+    }
+
+    let role: "cho" | "han" | "spectator";
+
+    if (!room.players.cho) {
+      room.players.cho = { name, ws, away: false };
+      role = "cho";
+    } else if (!room.players.han) {
+      room.players.han = { name, ws, away: false };
+      role = "han";
+    } else {
+      room.spectators.push({ name, ws, away: false });
+      role = "spectator";
+      this.broadcastRoom(room, undefined, makeSpectatorJoinedMsg(name));
+    }
+
+    this.connections.set(ws, { code, role, name });
+    this.send(ws, makeStateMsg(serializeRoom(room)));
+    this.broadcastRoom(room, ws);
+    return { roomCode: code, role };
+  }
+
+  private createAndJoin(name: string, ws: any): JoinResult {
+    const code = generateCode(new Set(this.rooms.keys()));
+    const gameState = newGame();
+    const room: ServerRoom = {
+      code,
+      game: "janggi",
+      gameState,
+      players: { cho: { name, ws, away: false }, han: null },
+      spectators: [],
+      lastActivity: Date.now(),
+      awayTimers: new Map(),
+      disconnectTimers: new Map(),
+      ended: false,
+      endedAt: null,
+    };
+    this.rooms.set(code, room);
+    this.connections.set(ws, { code, role: "cho", name });
+    this.send(ws, makeStateMsg(serializeRoom(room)));
+    return { roomCode: code, role: "cho" };
+  }
+
+  move(ws: any, moveStr: string): void {
+    const conn = this.connections.get(ws);
+    if (!conn) return;
+    if (conn.role === "spectator") {
+      this.send(ws, makeErrorMsg("관전자는 수를 둘 수 없습니다"));
+      return;
+    }
+
+    const room = this.rooms.get(conn.code);
+    if (!room) return;
+    if (room.ended) {
+      this.send(ws, makeErrorMsg("이미 종료된 게임입니다"));
+      return;
+    }
+    if (!room.players.cho || !room.players.han) {
+      this.send(ws, makeErrorMsg("상대가 아직 입장하지 않았습니다"));
+      return;
+    }
+
+    const side = conn.role as Side;
+    if (room.gameState.turn !== side) {
+      this.send(ws, makeErrorMsg("상대 턴입니다"));
+      return;
+    }
+
+    let move;
+    try {
+      move = decodeMove(moveStr);
+    } catch {
+      this.send(ws, makeErrorMsg("유효하지 않은 수 형식입니다"));
+      return;
+    }
+
+    const next = makeMove(room.gameState, move);
+    if (!next) {
+      this.send(ws, makeErrorMsg("유효하지 않은 수입니다"));
+      return;
+    }
+
+    room.gameState = next;
+    room.lastActivity = Date.now();
+
+    if (next.outcome) {
+      room.ended = true;
+      room.endedAt = Date.now();
+      this.broadcastRoom(room);
+      this.broadcastRoom(room, undefined, makeGameoverMsg(
+        next.outcome.kind === "stalemate" ? "draw" : next.outcome.winner,
+        next.outcome.kind === "checkmate" ? "외통수" :
+        next.outcome.kind === "stalemate" ? "장군 멍" : "기권",
+      ));
+      return;
+    }
+
+    this.broadcastRoom(room);
+  }
+
+  resign(ws: any): void {
+    const conn = this.connections.get(ws);
+    if (!conn || conn.role === "spectator") return;
+
+    const room = this.rooms.get(conn.code);
+    if (!room || room.ended) return;
+
+    const side = conn.role as Side;
+    room.gameState = resignGame(room.gameState, side);
+    room.ended = true;
+    room.endedAt = Date.now();
+    room.lastActivity = Date.now();
+
+    this.broadcastRoom(room);
+    this.broadcastRoom(room, undefined, makeGameoverMsg(
+      opposite(side),
+      "기권",
+    ));
+  }
+
+  chat(ws: any, text: string): void {
+    const conn = this.connections.get(ws);
+    if (!conn) return;
+
+    const room = this.rooms.get(conn.code);
+    if (!room) return;
+
+    room.lastActivity = Date.now();
+    this.broadcastRoom(room, undefined, makeChatMsg(conn.name, text));
+  }
+
+  setAway(ws: any): void {
+    const conn = this.connections.get(ws);
+    if (!conn || conn.role === "spectator") return;
+
+    const room = this.rooms.get(conn.code);
+    if (!room || room.ended) return;
+
+    const side = conn.role as Side;
+    const player = room.players[side];
+    if (!player) return;
+
+    player.away = true;
+    this.broadcastRoom(room);
+
+    const timer = setTimeout(() => {
+      if (player.away && !room.ended) {
+        room.gameState = resignGame(room.gameState, side);
+        room.ended = true;
+        room.endedAt = Date.now();
+        this.broadcastRoom(room);
+        this.broadcastRoom(room, undefined, makeGameoverMsg(
+          opposite(side),
+          "자리비움",
+        ));
+      }
+      room.awayTimers.delete(side);
+    }, AWAY_TIMEOUT_MS);
+
+    room.awayTimers.set(side, timer);
+  }
+
+  handlePing(ws: any): void {
+    const conn = this.connections.get(ws);
+    if (!conn) return;
+
+    const room = this.rooms.get(conn.code);
+    if (!room) return;
+
+    room.lastActivity = Date.now();
+    this.send(ws, { type: "pong" } as ServerMessage);
+
+    if (conn.role !== "spectator") {
+      const side = conn.role as Side;
+      const player = room.players[side];
+      if (player && player.away) {
+        player.away = false;
+        this.clearAwayTimer(room, side);
+        this.broadcastRoom(room);
+      }
+    }
+  }
+
+  disconnect(ws: any): void {
+    const conn = this.connections.get(ws);
+    if (!conn) return;
+
+    const room = this.rooms.get(conn.code);
+    if (!room) {
+      this.connections.delete(ws);
+      return;
+    }
+
+    if (conn.role === "spectator") {
+      room.spectators = room.spectators.filter((s) => s.ws !== ws);
+      this.connections.delete(ws);
+      this.broadcastRoom(room);
+      return;
+    }
+
+    const side = conn.role as Side;
+    const player = room.players[side];
+    if (player) {
+      player.ws = null as any;
+
+      if (room.ended) {
+        this.connections.delete(ws);
+        return;
+      }
+
+      this.broadcastRoom(room);
+
+      const timer = setTimeout(() => {
+        const p = room.players[side];
+        if (p && !p.ws && !room.ended) {
+          room.gameState = resignGame(room.gameState, side);
+          room.ended = true;
+          room.endedAt = Date.now();
+          this.broadcastRoom(room);
+          this.broadcastRoom(room, undefined, makeGameoverMsg(
+            opposite(side),
+            "연결 끊김",
+          ));
+        }
+        room.disconnectTimers.delete(side);
+      }, DISCONNECT_TIMEOUT_MS);
+
+      room.disconnectTimers.set(side, timer);
+    }
+
+    this.connections.delete(ws);
+  }
+
+  getRoomState(code: string): RoomState | null {
+    const room = this.rooms.get(code);
+    return room ? serializeRoom(room) : null;
+  }
+
+  private gc(): void {
+    const now = Date.now();
+    for (const [code, room] of this.rooms) {
+      const ttl = room.ended && room.endedAt
+        ? GAMEOVER_LINGER_MS
+        : IDLE_TTL_MS;
+      if (now - room.lastActivity > ttl) {
+        this.cleanupRoom(room);
+        this.rooms.delete(code);
+      }
+    }
+  }
+
+  private cleanupRoom(room: ServerRoom): void {
+    for (const timer of room.awayTimers.values()) clearTimeout(timer);
+    for (const timer of room.disconnectTimers.values()) clearTimeout(timer);
+
+    const allWs = [
+      room.players.cho?.ws,
+      room.players.han?.ws,
+      ...room.spectators.map((s) => s.ws),
+    ].filter(Boolean);
+
+    for (const ws of allWs) {
+      this.send(ws, makeErrorMsg("방이 만료되었습니다"));
+      this.connections.delete(ws);
+    }
+  }
+
+  private clearAwayTimer(room: ServerRoom, side: Side): void {
+    const timer = room.awayTimers.get(side);
+    if (timer) {
+      clearTimeout(timer);
+      room.awayTimers.delete(side);
+    }
+  }
+
+  private clearDisconnectTimer(room: ServerRoom, side: Side): void {
+    const timer = room.disconnectTimers.get(side);
+    if (timer) {
+      clearTimeout(timer);
+      room.disconnectTimers.delete(side);
+    }
+  }
+
+  private send(ws: any, msg: ServerMessage): void {
+    if (ws && ws.readyState === 1) {
+      ws.send(serialize(msg));
+    }
+  }
+
+  private broadcastRoom(room: ServerRoom, exclude?: any, extra?: ServerMessage): void {
+    const stateMsg = makeStateMsg(serializeRoom(room));
+    const allConnections = [
+      room.players.cho?.ws,
+      room.players.han?.ws,
+      ...room.spectators.map((s) => s.ws),
+    ].filter(Boolean);
+
+    for (const ws of allConnections) {
+      if (ws !== exclude) {
+        this.send(ws, stateMsg);
+      }
+    }
+
+    if (extra) {
+      for (const ws of allConnections) {
+        this.send(ws, extra);
+      }
+    }
+  }
+}
