@@ -9,6 +9,7 @@ import { GAMES } from "@/lib/games";
 import type { GameState } from "@/lib/janggi/types";
 import { type Chim, type Side, CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
+import { OmokBoardGame } from "@/components/omok/OmokBoardGame";
 import { FormationSelector } from "@/components/janggi/FormationSelector";
 import { PieceView } from "@/components/janggi/PieceView";
 import { ChatPanel } from "./ChatPanel";
@@ -56,6 +57,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const ws = useRoomWs(
     joined ? resolvedCode : "",
     joined ? resolvedName : "",
+    game === "omok" ? "omok" : undefined,
   );
 
   // 방 생성 시 실제 코드를 받으면 URL 업데이트 (재마운트 시 자동 참가 유지를 위해 name 쿼리 유지)
@@ -77,10 +79,10 @@ export function RoomClient({ game, code }: RoomClientProps) {
     }
   }, [queryName, joined, isCreating]);
 
-  // RoomState → GameState 변환 (multiplayer prop용). early return 이전에 호출해야 Hook 순서 안정.
+  // RoomState → 장기 GameState 변환 (multiplayer prop용)
   const janggiState = useMemo<GameState | null>(
     () =>
-      ws.room
+      ws.room && ws.room.game === "janggi"
         ? {
             setup: DEFAULT_SETUP,
             board: ws.room.board,
@@ -109,12 +111,14 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const isFormation = room.phase === "formation";
   const myRole = ws.myRole;
   const isPlayer = myRole === "cho" || myRole === "han";
+  const isJanggi = room.game === "janggi";
+  const formations = isJanggi ? room.formations : { cho: null, han: null };
   const myFormation =
     isPlayer && (myRole === "cho" || myRole === "han")
-      ? room.formations[myRole]
+      ? formations[myRole]
       : null;
   const opponentRole = myRole === "cho" ? "han" : myRole === "han" ? "cho" : null;
-  const opponentFormation = opponentRole ? room.formations[opponentRole] : null;
+  const opponentFormation = opponentRole ? formations[opponentRole] : null;
 
   return (
     <div
@@ -234,6 +238,34 @@ export function RoomClient({ game, code }: RoomClientProps) {
               : undefined
           }
         />
+      ) : game === "omok" ? (
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div style={{ width: "100%", maxWidth: 600 }}>
+            <OmokBoardGame
+              chatSlot={<ChatPanel />}
+              multiplayer={
+                ws.room && ws.room.game === "omok"
+                  ? {
+                      roomState: ws.room,
+                      callbacks: {
+                        onMove: (row, col) => ws.sendMove(`${row},${col}`),
+                        onResign: () => ws.resign(),
+                      },
+                      myRole: ws.myRole,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        </div>
       ) : (
         <div className="janggi-room-body">
           <main className="janggi-room-main">
