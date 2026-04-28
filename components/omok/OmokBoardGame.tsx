@@ -3,15 +3,21 @@
 "use client";
 
 import { OmokBoardSvg } from "./OmokBoardSvg";
-import { useOmokGame } from "@/hooks/useOmokGame";
+import { useOmokGame, type OmokMultiplayer } from "@/hooks/useOmokGame";
 
-export function OmokBoardGame() {
-  const { state, phase, handleClick, reset } = useOmokGame();
+interface OmokBoardGameProps {
+  multiplayer?: OmokMultiplayer;
+  chatSlot?: React.ReactNode;
+}
+
+export function OmokBoardGame({ multiplayer, chatSlot }: OmokBoardGameProps) {
+  const { state, phase, handleClick, reset } = useOmokGame(multiplayer);
 
   const turnLabel = state.turn === 1 ? "흑" : "백";
+  const isMultiplayer = !!multiplayer;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: "100%" }}>
       {/* 턴 / 결과 표시 */}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <div
@@ -33,6 +39,11 @@ export function OmokBoardGame() {
         <span style={{ fontSize: 12, color: "#888" }}>
           {state.moveCount}수
         </span>
+        {isMultiplayer && multiplayer.myRole && multiplayer.myRole !== "spectator" && (
+          <span style={{ fontSize: 12, color: "var(--accent)" }}>
+            ({multiplayer.myRole === "cho" ? "흑" : "백"})
+          </span>
+        )}
       </div>
 
       {/* 보드 */}
@@ -46,8 +57,8 @@ export function OmokBoardGame() {
         />
       </div>
 
-      {/* 리셋 버튼 */}
-      {phase === "ended" && (
+      {/* 리셋 버튼 (로컬 전용) */}
+      {phase === "ended" && !isMultiplayer && (
         <button
           onClick={reset}
           style={{
@@ -62,6 +73,8 @@ export function OmokBoardGame() {
           다시 하기
         </button>
       )}
+
+      {chatSlot}
     </div>
   );
 }
