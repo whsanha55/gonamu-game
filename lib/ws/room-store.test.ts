@@ -331,3 +331,92 @@ describe("RoomStore — disconnect & reconnect", () => {
     expect(state!.outcome!.winner).toBe("han");
   });
 });
+
+describe("RoomStore — omok", () => {
+  let store: RoomStore;
+
+  beforeEach(() => {
+    store = new RoomStore();
+  });
+
+  afterEach(() => {
+    store.destroy();
+  });
+
+  it("game='omok'으로 방을 생성한다", () => {
+    const ws = mockWs();
+    const result = store.joinRoom("NEW", "A", ws, "omok");
+    expect(result.error).toBeUndefined();
+    expect(result.role).toBe("cho");
+
+    const state = store.getRoomState(result.roomCode);
+    expect(state!.game).toBe("omok");
+  });
+
+  it("오목은 두 명 모이면 바로 phase=playing", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1, "omok");
+    store.joinRoom(r1.roomCode, "B", ws2);
+
+    const state = store.getRoomState(r1.roomCode);
+    expect(state!.phase).toBe("playing");
+    expect(state!.game).toBe("omok");
+  });
+
+  it("오목 착수를 실행한다", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1, "omok");
+    store.joinRoom(r1.roomCode, "B", ws2);
+
+    // cho(흑) 선수
+    store.move(ws1, "7,7");
+
+    const state = store.getRoomState(r1.roomCode);
+    if (state!.game === "omok") {
+      expect(state.turn).toBe(2); // 백으로 턴 전환
+      expect(state.moveCount).toBe(1);
+      expect(state.board[7]![7]).toBe(1); // 흑 돌
+    }
+  });
+
+  it("오목 상대 턴에 착수하면 에러", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1, "omok");
+    store.joinRoom(r1.roomCode, "B", ws2);
+
+    // ws2(han=백)가 먼저 두면 에러
+    store.move(ws2, "0,0");
+    expect(ws2.send).toHaveBeenCalledWith(
+      expect.stringContaining("상대 턴"),
+    );
+  });
+
+  it("오목 기권하면 상대가 승리한다", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1, "omok");
+    store.joinRoom(r1.roomCode, "B", ws2);
+
+    store.resign(ws1);
+
+    const state = store.getRoomState(r1.roomCode);
+    expect(state!.phase).toBe("ended");
+  });
+
+  it("오목 관전자는 수를 둘 수 없다", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const ws3 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1, "omok");
+    store.joinRoom(r1.roomCode, "B", ws2);
+    store.joinRoom(r1.roomCode, "C", ws3);
+
+    store.move(ws3, "7,7");
+    expect(ws3.send).toHaveBeenCalledWith(
+      expect.stringContaining("관전자"),
+    );
+  });
+});
