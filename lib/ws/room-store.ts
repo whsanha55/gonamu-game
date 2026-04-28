@@ -5,7 +5,8 @@ import {
   resign as resignGame,
 } from "@/lib/janggi/game";
 import { opposite } from "@/lib/janggi/board";
-import type { GameState, Outcome, Side } from "@/lib/janggi/types";
+import { DEFAULT_SETUP } from "@/lib/janggi/types";
+import type { Chim, GameState, Side } from "@/lib/janggi/types";
 import {
   type RoomState,
   type PlayerInfo,
@@ -36,6 +37,9 @@ interface ServerRoom {
   code: string;
   game: "janggi";
   gameState: GameState;
+  /** 양쪽 모두 입장 후 포진 선택 단계. 양쪽 chim이 차면 newGame()으로 게임 시작. */
+  formationStarted: boolean;
+  formations: { cho: Chim | null; han: Chim | null };
   players: { cho: ServerPlayer | null; han: ServerPlayer | null };
   spectators: ServerPlayer[];
   lastActivity: number;
@@ -75,11 +79,14 @@ function toPlayerInfo(sp: ServerPlayer | null): PlayerInfo | null {
 
 function serializeRoom(room: ServerRoom): RoomState {
   const gs = room.gameState;
-  const phase = room.ended
+  const bothPlayersJoined = room.players.cho !== null && room.players.han !== null;
+  const phase: RoomState["phase"] = room.ended
     ? "ended"
-    : room.players.cho && room.players.han
-      ? "playing"
-      : "waiting";
+    : !bothPlayersJoined
+      ? "waiting"
+      : room.formationStarted
+        ? "playing"
+        : "formation";
 
   return {
     code: room.code,
@@ -89,6 +96,7 @@ function serializeRoom(room: ServerRoom): RoomState {
       cho: toPlayerInfo(room.players.cho),
       han: toPlayerInfo(room.players.han),
     },
+    formations: { cho: room.formations.cho, han: room.formations.han },
     spectators: room.spectators.map((s) => ({ name: s.name })),
     board: gs.board as RoomState["board"],
     turn: gs.turn,
@@ -165,11 +173,14 @@ export class RoomStore {
 
   private createAndJoin(name: string, ws: any): JoinResult {
     const code = generateCode(new Set(this.rooms.keys()));
-    const gameState = newGame();
+    // 포진 선택 전이라 board는 placeholder. 양쪽 chim 받으면 newGame()로 갱신.
+    const gameState = newGame({ ...DEFAULT_SETUP, firstMove: "cho" });
     const room: ServerRoom = {
       code,
       game: "janggi",
       gameState,
+      formationStarted: false,
+      formations: { cho: null, han: null },
       players: { cho: { name, ws, away: false }, han: null },
       spectators: [],
       lastActivity: Date.now(),
@@ -182,6 +193,31 @@ export class RoomStore {
     this.connections.set(ws, { code, role: "cho", name });
     this.send(ws, makeStateMsg(serializeRoom(room)));
     return { roomCode: code, role: "cho" };
+  }
+
+  setFormation(ws: any, chim: Chim): void {
+    const conn = this.connections.get(ws);
+    if (!conn || conn.role === "spectator") return;
+    const room = this.rooms.get(conn.code);
+    if (!room || room.ended) return;
+    if (!room.players.cho || !room.players.han) return;
+    if (room.formationStarted) return;
+
+    const side = conn.role as Side;
+    if (room.formations[side]) return; // 이미 선택함
+    room.formations[side] = chim;
+    room.lastActivity = Date.now();
+
+    if (room.formations.cho && room.formations.han) {
+      room.gameState = newGame({
+        cho: room.formations.cho,
+        han: room.formations.han,
+        firstMove: "cho",
+      });
+      room.formationStarted = true;
+    }
+
+    this.broadcastRoom(room);
   }
 
   move(ws: any, moveStr: string): void {
@@ -200,6 +236,10 @@ export class RoomStore {
     }
     if (!room.players.cho || !room.players.han) {
       this.send(ws, makeErrorMsg("상대가 아직 입장하지 않았습니다"));
+      return;
+    }
+    if (!room.formationStarted) {
+      this.send(ws, makeErrorMsg("포진 선택이 끝나지 않았습니다"));
       return;
     }
 

@@ -9,6 +9,7 @@ import { GAMES } from "@/lib/games";
 import type { GameState } from "@/lib/janggi/types";
 import { DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
+import { FormationSelector } from "@/components/janggi/FormationSelector";
 import { ChatPanel } from "./ChatPanel";
 import { InviteSection } from "./InviteSection";
 import { useRoomWs } from "@/hooks/use-room-ws";
@@ -84,6 +85,15 @@ export function RoomClient({ game, code }: RoomClientProps) {
 
   const { room } = ws;
   const isWaiting = room.phase === "waiting";
+  const isFormation = room.phase === "formation";
+  const myRole = ws.myRole;
+  const isPlayer = myRole === "cho" || myRole === "han";
+  const myFormation =
+    isPlayer && (myRole === "cho" || myRole === "han")
+      ? room.formations[myRole]
+      : null;
+  const opponentRole = myRole === "cho" ? "han" : myRole === "han" ? "cho" : null;
+  const opponentFormation = opponentRole ? room.formations[opponentRole] : null;
 
   return (
     <div
@@ -127,6 +137,31 @@ export function RoomClient({ game, code }: RoomClientProps) {
             <div className="small">
               {room.players.cho.name} (초) 대기 중
             </div>
+          )}
+        </div>
+      ) : isFormation ? (
+        <div
+          className="flex flex-col items-center justify-center"
+          style={{ flex: 1, gap: 16, padding: 16 }}
+        >
+          {!isPlayer ? (
+            <div className="muted small">두 플레이어가 포진을 선택하는 중…</div>
+          ) : myFormation ? (
+            <>
+              <div style={{ fontSize: 16, fontWeight: 500 }}>
+                내 포진: {myFormation}
+              </div>
+              <div className="muted small">
+                {opponentFormation
+                  ? "게임을 시작합니다…"
+                  : "상대의 포진 선택을 기다리는 중…"}
+              </div>
+            </>
+          ) : (
+            <FormationSelector
+              side={myRole as "cho" | "han"}
+              onSelect={(c) => ws.sendFormation(c)}
+            />
           )}
         </div>
       ) : game === "janggi" ? (

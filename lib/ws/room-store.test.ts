@@ -5,6 +5,12 @@ function mockWs() {
   return { send: vi.fn(), close: vi.fn(), readyState: 1 } as any;
 }
 
+/** 양쪽 모두 입장한 방의 포진 선택을 끝내 phase=playing 상태로 만든다. */
+function startGame(store: RoomStore, ws1: any, ws2: any): void {
+  store.setFormation(ws1, "마상상마");
+  store.setFormation(ws2, "마상상마");
+}
+
 describe("RoomStore", () => {
   let store: RoomStore;
 
@@ -60,7 +66,7 @@ describe("RoomStore", () => {
   });
 
   describe("getRoomState", () => {
-    it("방이 두 명이 모이면 phase=playing이 된다", () => {
+    it("두 명이 모였지만 포진 미선택이면 phase=formation이다", () => {
       const ws1 = mockWs();
       const ws2 = mockWs();
       const r1 = store.joinRoom("NEW", "A", ws1);
@@ -68,7 +74,20 @@ describe("RoomStore", () => {
 
       const state = store.getRoomState(r1.roomCode);
       expect(state).not.toBeNull();
+      expect(state!.phase).toBe("formation");
+    });
+
+    it("양쪽 포진까지 끝나면 phase=playing이다", () => {
+      const ws1 = mockWs();
+      const ws2 = mockWs();
+      const r1 = store.joinRoom("NEW", "A", ws1);
+      store.joinRoom(r1.roomCode, "B", ws2);
+      startGame(store, ws1, ws2);
+
+      const state = store.getRoomState(r1.roomCode);
       expect(state!.phase).toBe("playing");
+      // 한국 장기 관습: 초가 선수
+      expect(state!.turn).toBe("cho");
     });
 
     it("한 명만 있으면 phase=waiting이다", () => {
@@ -107,12 +126,13 @@ describe("RoomStore — move", () => {
     const ws2 = mockWs();
     const r1 = store.joinRoom("NEW", "A", ws1);
     store.joinRoom(r1.roomCode, "B", ws2);
+    startGame(store, ws1, ws2);
 
-    // DEFAULT_SETUP: firstMove="han", ws2=han
-    store.move(ws2, "b0c2");
+    // 초 선수: ws1(cho)이 먼저
+    store.move(ws1, "b9c7");
 
     const state = store.getRoomState(r1.roomCode);
-    expect(state!.turn).toBe("cho");
+    expect(state!.turn).toBe("han");
   });
 
   it("내 턴이 아닌데 수를 두면 에러 메시지를 보낸다", () => {
@@ -120,9 +140,11 @@ describe("RoomStore — move", () => {
     const ws2 = mockWs();
     const r1 = store.joinRoom("NEW", "A", ws1);
     store.joinRoom(r1.roomCode, "B", ws2);
+    startGame(store, ws1, ws2);
 
-    store.move(ws1, "a3a4");
-    expect(ws1.send).toHaveBeenCalledWith(
+    // cho 선수이므로 ws2(han)가 먼저 두면 거부
+    store.move(ws2, "b0c2");
+    expect(ws2.send).toHaveBeenCalledWith(
       expect.stringContaining("상대 턴입니다"),
     );
   });
@@ -134,6 +156,7 @@ describe("RoomStore — move", () => {
     const r1 = store.joinRoom("NEW", "A", ws1);
     store.joinRoom(r1.roomCode, "B", ws2);
     store.joinRoom(r1.roomCode, "C", ws3);
+    startGame(store, ws1, ws2);
 
     store.move(ws3, "a3a4");
     expect(ws3.send).toHaveBeenCalledWith(
@@ -148,6 +171,18 @@ describe("RoomStore — move", () => {
     store.move(ws1, "a3a4");
     expect(ws1.send).toHaveBeenCalledWith(
       expect.stringContaining("상대가 아직 입장하지 않았습니다"),
+    );
+  });
+
+  it("포진 선택 전에 수를 두면 에러 메시지를 보낸다", () => {
+    const ws1 = mockWs();
+    const ws2 = mockWs();
+    const r1 = store.joinRoom("NEW", "A", ws1);
+    store.joinRoom(r1.roomCode, "B", ws2);
+    // 포진 선택을 건너뛰고 바로 move
+    store.move(ws1, "a6a5");
+    expect(ws1.send).toHaveBeenCalledWith(
+      expect.stringContaining("포진 선택"),
     );
   });
 });
@@ -234,6 +269,7 @@ describe("RoomStore — disconnect & reconnect", () => {
     const ws2 = mockWs();
     const r1 = store.joinRoom("NEW", "A", ws1);
     store.joinRoom(r1.roomCode, "B", ws2);
+    startGame(store, ws1, ws2);
 
     store.disconnect(ws1);
 

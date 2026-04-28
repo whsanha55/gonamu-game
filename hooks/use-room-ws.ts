@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RoomState, ServerMessage } from "@/lib/ws/protocol";
+import type { Chim } from "@/lib/janggi/types";
 
 const WS_URL = `ws://${typeof window !== "undefined" ? window.location.host : "localhost:3000"}/api/ws`;
 const PING_INTERVAL_MS = 1000;
@@ -18,6 +19,7 @@ export interface UseRoomWsReturn {
   myRole: "cho" | "han" | "spectator" | null;
   sendMove: (move: string) => void;
   sendChat: (text: string) => void;
+  sendFormation: (chim: Chim) => void;
   resign: () => void;
 }
 
@@ -42,6 +44,11 @@ export function useRoomWs(code: string, name: string): UseRoomWsReturn {
 
   const sendChat = useCallback(
     (text: string) => send({ type: "chat", text }),
+    [send],
+  );
+
+  const sendFormation = useCallback(
+    (chim: Chim) => send({ type: "formation", chim }),
     [send],
   );
 
@@ -119,5 +126,5 @@ export function useRoomWs(code: string, name: string): UseRoomWsReturn {
     };
   }, [code, name]);
 
-  return { room, messages, connected, myRole, sendMove, sendChat, resign };
+  return { room, messages, connected, myRole, sendMove, sendChat, sendFormation, resign };
 }

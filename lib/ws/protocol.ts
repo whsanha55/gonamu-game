@@ -1,5 +1,7 @@
 import { z } from "zod";
-import type { Board, HistoryEntry, Outcome, Side } from "@/lib/janggi/types";
+import type { Board, Chim, HistoryEntry, Outcome, Side } from "@/lib/janggi/types";
+
+const chimSchema = z.enum(["마상상마", "상마마상", "마상마상", "상마상마"]);
 
 // ─── 클라이언트 → 서버 ───
 
@@ -19,6 +21,11 @@ const chatSchema = z.object({
   text: z.string().min(1).max(200),
 });
 
+const formationSchema = z.object({
+  type: z.literal("formation"),
+  chim: chimSchema,
+});
+
 const resignSchema = z.object({ type: z.literal("resign") });
 const awaySchema = z.object({ type: z.literal("away") });
 const pingSchema = z.object({ type: z.literal("ping") });
@@ -27,6 +34,7 @@ const clientMessageSchema = z.discriminatedUnion("type", [
   joinSchema,
   moveSchema,
   chatSchema,
+  formationSchema,
   resignSchema,
   awaySchema,
   pingSchema,
@@ -54,11 +62,12 @@ export interface PlayerInfo {
 export interface RoomState {
   code: string;
   game: "janggi";
-  phase: "waiting" | "playing" | "ended";
+  phase: "waiting" | "formation" | "playing" | "ended";
   players: {
     cho: PlayerInfo | null;
     han: PlayerInfo | null;
   };
+  formations: { cho: Chim | null; han: Chim | null };
   spectators: Array<{ name: string }>;
   board: Board;
   turn: Side;

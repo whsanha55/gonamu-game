@@ -21,6 +21,9 @@ export class ConnectionManager {
         case "move":
           this.store.move(ws, msg.move);
           break;
+        case "formation":
+          this.store.setFormation(ws, msg.chim);
+          break;
         case "chat":
           this.store.chat(ws, msg.text);
           break;
