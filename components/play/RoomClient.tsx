@@ -47,6 +47,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isCreating = code === "_create";
+  const isLocal = code === "DUMMY-CODE";
   const queryName = searchParams.get("name") || "";
   const [playerName, setPlayerName] = useState("");
   const [joined, setJoined] = useState(false);
@@ -55,8 +56,8 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const resolvedName = queryName || playerName;
 
   const ws = useRoomWs(
-    joined ? resolvedCode : "",
-    joined ? resolvedName : "",
+    joined && !isLocal ? resolvedCode : "",
+    joined && !isLocal ? resolvedName : "",
     game === "omok" ? "omok" : undefined,
   );
 
@@ -93,6 +94,48 @@ export function RoomClient({ game, code }: RoomClientProps) {
         : null,
     [ws.room],
   );
+
+  // 로컬 모드 (DUMMY-CODE) — WebSocket 없이 바로 렌더링
+  if (isLocal && game === "omok") {
+    return (
+      <div
+        style={{
+          height: "calc(100vh - 60px)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          className="row"
+          style={{
+            padding: "8px 20px",
+            borderBottom: "1px solid var(--line-2)",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div className="row gap-8">
+            <Chip>{config.name}</Chip>
+            <Chip variant="default">로컬</Chip>
+          </div>
+        </div>
+        <AdSlot label="Ad · Leaderboard" w="100%" h={60} />
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div style={{ width: "100%", maxWidth: 600 }}>
+            <OmokBoardGame />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // WebSocket 연결 전
   if (!ws.room) {
