@@ -30,7 +30,6 @@ export interface UseOmokGameReturn {
 export function useOmokGame(multiplayer?: OmokMultiplayer): UseOmokGameReturn {
   const [localState, setLocalState] = useState<GameState>(createInitialState);
 
-  // 멀티플레이어: 외부 상태 동기화
   const state = multiplayer?.roomState ? roomToState(multiplayer.roomState) : localState;
 
   useEffect(() => {
@@ -50,7 +49,6 @@ export function useOmokGame(multiplayer?: OmokMultiplayer): UseOmokGameReturn {
         multiplayer.callbacks.onMove(pos.row, pos.col);
         return;
       }
-      // 로컬
       setLocalState((prev) => {
         const next = placeStone(prev, pos);
         if (!next) return prev;
