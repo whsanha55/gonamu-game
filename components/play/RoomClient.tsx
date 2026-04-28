@@ -12,6 +12,7 @@ import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
 import { ChatPanel } from "./ChatPanel";
 import { InviteSection } from "./InviteSection";
 import { useRoomWs } from "@/hooks/use-room-ws";
+import { randomNickname } from "@/lib/random-name";
 
 interface RoomClientProps {
   game: GameId;
@@ -43,12 +44,16 @@ export function RoomClient({ game, code }: RoomClientProps) {
     }
   }, [isCreating, ws.room, game, router, resolvedName]);
 
-  // 이미 이름이 있는 경우 (방 만들기 또는 name 쿼리로 진입) 자동 참가
+  // 이름이 있는 경우 자동 참가. 초대 링크로 진입한 경우(쿼리 없음)에도 난수 닉네임으로 자동 참가.
   useEffect(() => {
-    if (queryName && !joined) {
+    if (joined) return;
+    if (queryName) {
+      setJoined(true);
+    } else if (!isCreating) {
+      setPlayerName(randomNickname());
       setJoined(true);
     }
-  }, [queryName, joined]);
+  }, [queryName, joined, isCreating]);
 
   // RoomState → GameState 변환 (multiplayer prop용). early return 이전에 호출해야 Hook 순서 안정.
   const janggiState = useMemo<GameState | null>(
@@ -64,38 +69,6 @@ export function RoomClient({ game, code }: RoomClientProps) {
         : null,
     [ws.room],
   );
-
-  // 닉네임 입력 화면 (초대 링크로 접속한 경우)
-  if (!isCreating && !joined) {
-    return (
-      <div
-        className="flex flex-col items-center justify-center"
-        style={{ height: "calc(100vh - 60px)", gap: 16 }}
-      >
-        <div style={{ fontSize: 18, fontWeight: 600 }}>
-          {config.name} 방 참가
-        </div>
-        <div className="muted small">방 코드: {code}</div>
-        <input
-          className="input"
-          value={playerName}
-          onChange={(e) => setPlayerName(e.target.value)}
-          placeholder="닉네임을 입력하세요"
-          maxLength={20}
-          style={{ fontSize: 14, width: 240 }}
-        />
-        <button
-          type="button"
-          className="btn primary lg"
-          disabled={playerName.trim().length === 0}
-          onClick={() => setJoined(true)}
-          style={{ opacity: playerName.trim().length === 0 ? 0.5 : 1 }}
-        >
-          참가하기
-        </button>
-      </div>
-    );
-  }
 
   // WebSocket 연결 전
   if (!ws.room) {

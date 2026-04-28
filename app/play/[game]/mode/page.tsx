@@ -6,6 +6,7 @@ import { isValidGame, GAMES } from "@/lib/games";
 import { ModeCard, type GameMode } from "@/components/play/ModeCard";
 import { DifficultyChips, type Difficulty } from "@/components/play/DifficultyChips";
 import { ModePreview } from "@/components/play/ModePreview";
+import { randomNickname } from "@/lib/random-name";
 
 const MODES: { id: GameMode; label: string; desc: string }[] = [
   { id: "local", label: "로컬 대국", desc: "같은 화면에서 번갈아 두기" },
@@ -22,7 +23,7 @@ export default function ModePage({
   const { game } = use(params);
   const [mode, setMode] = useState<GameMode>("local");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
-  const [playerName, setPlayerName] = useState("");
+  const [playerName, setPlayerName] = useState(randomNickname);
 
   if (!isValidGame(game)) {
     return (
