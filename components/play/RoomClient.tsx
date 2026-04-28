@@ -7,7 +7,7 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import type { GameId } from "@/lib/games";
 import { GAMES } from "@/lib/games";
 import type { GameState } from "@/lib/janggi/types";
-import { DEFAULT_SETUP } from "@/lib/janggi/types";
+import { CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
 import { FormationSelector } from "@/components/janggi/FormationSelector";
 import { ChatPanel } from "./ChatPanel";
@@ -146,22 +146,39 @@ export function RoomClient({ game, code }: RoomClientProps) {
         >
           {!isPlayer ? (
             <div className="muted small">두 플레이어가 포진을 선택하는 중…</div>
+          ) : myRole === "han" ? (
+            myFormation ? (
+              <>
+                <div style={{ fontSize: 16, fontWeight: 500 }}>
+                  내 포진: {CHIM_NAMES[myFormation]} ({myFormation})
+                </div>
+                <div className="muted small">초의 포진 선택을 기다리는 중…</div>
+              </>
+            ) : (
+              <FormationSelector
+                side="han"
+                onSelect={(c) => ws.sendFormation(c)}
+              />
+            )
           ) : myFormation ? (
             <>
               <div style={{ fontSize: 16, fontWeight: 500 }}>
-                내 포진: {myFormation}
+                내 포진: {CHIM_NAMES[myFormation]} ({myFormation})
               </div>
-              <div className="muted small">
-                {opponentFormation
-                  ? "게임을 시작합니다…"
-                  : "상대의 포진 선택을 기다리는 중…"}
+              <div className="muted small">게임을 시작합니다…</div>
+            </>
+          ) : opponentFormation ? (
+            <>
+              <div style={{ fontSize: 14 }}>
+                한 포진: <strong>{CHIM_NAMES[opponentFormation]}</strong> ({opponentFormation})
               </div>
+              <FormationSelector
+                side="cho"
+                onSelect={(c) => ws.sendFormation(c)}
+              />
             </>
           ) : (
-            <FormationSelector
-              side={myRole as "cho" | "han"}
-              onSelect={(c) => ws.sendFormation(c)}
-            />
+            <div className="muted small">한의 포진 선택을 기다리는 중…</div>
           )}
         </div>
       ) : game === "janggi" ? (

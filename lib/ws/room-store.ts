@@ -205,6 +205,11 @@ export class RoomStore {
 
     const side = conn.role as Side;
     if (room.formations[side]) return; // 이미 선택함
+    // 한국 장기 관습: 한이 차림 먼저 → 초는 한 차림을 보고 선택
+    if (side === "cho" && !room.formations.han) {
+      this.send(ws, makeErrorMsg("한의 포진을 먼저 기다려주세요"));
+      return;
+    }
     room.formations[side] = chim;
     room.lastActivity = Date.now();
 

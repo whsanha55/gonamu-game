@@ -5,10 +5,11 @@ function mockWs() {
   return { send: vi.fn(), close: vi.fn(), readyState: 1 } as any;
 }
 
-/** 양쪽 모두 입장한 방의 포진 선택을 끝내 phase=playing 상태로 만든다. */
+/** 양쪽 모두 입장한 방의 포진 선택을 끝내 phase=playing 상태로 만든다.
+ *  관습상 한이 먼저 차림을 정한 뒤 초가 정한다. */
 function startGame(store: RoomStore, ws1: any, ws2: any): void {
-  store.setFormation(ws1, "마상상마");
-  store.setFormation(ws2, "마상상마");
+  store.setFormation(ws2, "마상상마"); // han 먼저
+  store.setFormation(ws1, "마상상마"); // 그 다음 cho
 }
 
 describe("RoomStore", () => {
@@ -88,6 +89,40 @@ describe("RoomStore", () => {
       expect(state!.phase).toBe("playing");
       // 한국 장기 관습: 초가 선수
       expect(state!.turn).toBe("cho");
+    });
+
+    it("한 선택 전에 초가 포진을 보내면 거부되고 에러 메시지를 받는다", () => {
+      const ws1 = mockWs();
+      const ws2 = mockWs();
+      const r1 = store.joinRoom("NEW", "A", ws1); // ws1 = cho
+      store.joinRoom(r1.roomCode, "B", ws2); // ws2 = han
+
+      store.setFormation(ws1, "마상상마");
+
+      const state = store.getRoomState(r1.roomCode);
+      expect(state!.phase).toBe("formation");
+      expect(state!.formations.cho).toBeNull();
+      expect(ws1.send).toHaveBeenCalledWith(
+        expect.stringContaining("한의 포진을 먼저"),
+      );
+    });
+
+    it("한이 먼저 선택하면 초가 그 뒤에 선택할 수 있다", () => {
+      const ws1 = mockWs();
+      const ws2 = mockWs();
+      const r1 = store.joinRoom("NEW", "A", ws1);
+      store.joinRoom(r1.roomCode, "B", ws2);
+
+      store.setFormation(ws2, "상마마상");
+      let state = store.getRoomState(r1.roomCode);
+      expect(state!.phase).toBe("formation");
+      expect(state!.formations.han).toBe("상마마상");
+      expect(state!.formations.cho).toBeNull();
+
+      store.setFormation(ws1, "마상상마");
+      state = store.getRoomState(r1.roomCode);
+      expect(state!.phase).toBe("playing");
+      expect(state!.formations.cho).toBe("마상상마");
     });
 
     it("한 명만 있으면 phase=waiting이다", () => {
