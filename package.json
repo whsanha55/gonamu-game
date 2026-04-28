@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "bun run server.ts",
     "build": "next build",
-    "start": "next start",
+    "start": "NODE_ENV=production bun run server.ts",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
