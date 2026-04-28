@@ -18,6 +18,8 @@ import {
   makeErrorMsg,
   serialize,
 } from "./protocol";
+import { createInitialState as omokCreateInitialState, placeStone as omokPlaceStone, decodeOmokMove } from "@/lib/omok/engine";
+import type { GameState as OmokGameState } from "@/lib/omok/types";
 
 const CODE_CHARSET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_LENGTH = 6;
@@ -35,8 +37,9 @@ interface ServerPlayer {
 
 interface ServerRoom {
   code: string;
-  game: "janggi";
+  game: "janggi" | "omok";
   gameState: GameState;
+  omokState: OmokGameState | null;
   /** 양쪽 모두 입장 후 포진 선택 단계. 양쪽 chim이 차면 newGame()으로 게임 시작. */
   formationStarted: boolean;
   formations: { cho: Chim | null; han: Chim | null };
@@ -78,9 +81,34 @@ function toPlayerInfo(sp: ServerPlayer | null): PlayerInfo | null {
 }
 
 function serializeRoom(room: ServerRoom): RoomState {
-  const gs = room.gameState;
   const bothPlayersJoined = room.players.cho !== null && room.players.han !== null;
-  const phase: RoomState["phase"] = room.ended
+
+  if (room.game === "omok") {
+    const gs = room.omokState!;
+    return {
+      code: room.code,
+      game: "omok",
+      phase: room.ended
+        ? "ended"
+        : !bothPlayersJoined
+          ? "waiting"
+          : "playing",
+      players: {
+        cho: toPlayerInfo(room.players.cho),
+        han: toPlayerInfo(room.players.han),
+      },
+      spectators: room.spectators.map((s) => ({ name: s.name })),
+      board: gs.board,
+      turn: gs.turn,
+      lastMove: gs.lastMove,
+      moveCount: gs.moveCount,
+      outcome: gs.outcome,
+    };
+  }
+
+  // 장기
+  const gs = room.gameState;
+  const phase: "waiting" | "formation" | "playing" | "ended" = room.ended
     ? "ended"
     : !bothPlayersJoined
       ? "waiting"
@@ -90,7 +118,7 @@ function serializeRoom(room: ServerRoom): RoomState {
 
   return {
     code: room.code,
-    game: room.game,
+    game: "janggi",
     phase,
     players: {
       cho: toPlayerInfo(room.players.cho),
@@ -98,7 +126,7 @@ function serializeRoom(room: ServerRoom): RoomState {
     },
     formations: { cho: room.formations.cho, han: room.formations.han },
     spectators: room.spectators.map((s) => ({ name: s.name })),
-    board: gs.board as RoomState["board"],
+    board: gs.board as any,
     turn: gs.turn,
     history: [...gs.history],
     outcome: gs.outcome,
@@ -121,9 +149,9 @@ export class RoomStore {
     }
   }
 
-  joinRoom(code: string, name: string, ws: any): JoinResult {
+  joinRoom(code: string, name: string, ws: any, game?: "janggi" | "omok"): JoinResult {
     if (code === "NEW") {
-      return this.createAndJoin(name, ws);
+      return this.createAndJoin(name, ws, game);
     }
 
     const room = this.rooms.get(code);
@@ -171,14 +199,15 @@ export class RoomStore {
     return { roomCode: code, role };
   }
 
-  private createAndJoin(name: string, ws: any): JoinResult {
+  private createAndJoin(name: string, ws: any, game: "janggi" | "omok" = "janggi"): JoinResult {
     const code = generateCode(new Set(this.rooms.keys()));
     // 포진 선택 전이라 board는 placeholder. 양쪽 chim 받으면 newGame()로 갱신.
     const gameState = newGame({ ...DEFAULT_SETUP, firstMove: "cho" });
     const room: ServerRoom = {
       code,
-      game: "janggi",
+      game,
       gameState,
+      omokState: game === "omok" ? omokCreateInitialState() : null,
       formationStarted: false,
       formations: { cho: null, han: null },
       players: { cho: { name, ws, away: false }, han: null },
@@ -200,6 +229,7 @@ export class RoomStore {
     if (!conn || conn.role === "spectator") return;
     const room = this.rooms.get(conn.code);
     if (!room || room.ended) return;
+    if (room.game === "omok") return;
     if (!room.players.cho || !room.players.han) return;
     if (room.formationStarted) return;
 
@@ -243,12 +273,19 @@ export class RoomStore {
       this.send(ws, makeErrorMsg("상대가 아직 입장하지 않았습니다"));
       return;
     }
+
+    const side = conn.role as "cho" | "han";
+
+    if (room.game === "omok") {
+      this.omokMove(room, side, moveStr, ws);
+      return;
+    }
+
     if (!room.formationStarted) {
       this.send(ws, makeErrorMsg("포진 선택이 끝나지 않았습니다"));
       return;
     }
 
-    const side = conn.role as Side;
     if (room.gameState.turn !== side) {
       this.send(ws, makeErrorMsg("상대 턴입니다"));
       return;
@@ -294,6 +331,17 @@ export class RoomStore {
     if (!room || room.ended) return;
 
     const side = conn.role as Side;
+
+    if (room.game === "omok") {
+      room.ended = true;
+      room.endedAt = Date.now();
+      room.lastActivity = Date.now();
+      const winner = side === "cho" ? "white" : "black";
+      this.broadcastRoom(room);
+      this.broadcastRoom(room, undefined, makeGameoverMsg(winner as "black" | "white", "기권"));
+      return;
+    }
+
     room.gameState = resignGame(room.gameState, side);
     room.ended = true;
     room.endedAt = Date.now();
@@ -467,6 +515,56 @@ export class RoomStore {
       clearTimeout(timer);
       room.disconnectTimers.delete(side);
     }
+  }
+
+  private omokMove(room: ServerRoom, side: "cho" | "han", moveStr: string, ws: any): void {
+    const currentStone: 1 | 2 = side === "cho" ? 1 : 2;
+    const gs = room.omokState!;
+
+    if (gs.outcome !== null) {
+      this.send(ws, makeErrorMsg("이미 종료된 게임입니다"));
+      return;
+    }
+    if (gs.turn !== currentStone) {
+      this.send(ws, makeErrorMsg("상대 턴입니다"));
+      return;
+    }
+
+    let pos;
+    try {
+      pos = decodeOmokMove(moveStr);
+    } catch {
+      this.send(ws, makeErrorMsg("유효하지 않은 수 형식입니다"));
+      return;
+    }
+
+    const next = omokPlaceStone(gs, pos);
+    if (!next) {
+      this.send(ws, makeErrorMsg("유효하지 않은 수입니다"));
+      return;
+    }
+
+    room.omokState = next;
+    room.lastActivity = Date.now();
+
+    if (next.outcome) {
+      room.ended = true;
+      room.endedAt = Date.now();
+      this.broadcastRoom(room);
+      const winner = next.outcome.winner === 1 ? "black" as const : "white" as const;
+      this.broadcastRoom(room, undefined, makeGameoverMsg(winner, "5목 승리"));
+      return;
+    }
+
+    if (next.moveCount === 225) {
+      room.ended = true;
+      room.endedAt = Date.now();
+      this.broadcastRoom(room);
+      this.broadcastRoom(room, undefined, makeGameoverMsg("draw", "보드 꽉 참"));
+      return;
+    }
+
+    this.broadcastRoom(room);
   }
 
   private send(ws: any, msg: ServerMessage): void {
