@@ -4,7 +4,6 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { isValidGame, GAMES } from "@/lib/games";
 import { ModeCard, type GameMode } from "@/components/play/ModeCard";
-import { InviteSection } from "@/components/play/InviteSection";
 import { DifficultyChips, type Difficulty } from "@/components/play/DifficultyChips";
 import { ModePreview } from "@/components/play/ModePreview";
 
@@ -23,6 +22,7 @@ export default function ModePage({
   const { game } = use(params);
   const [mode, setMode] = useState<GameMode>("local");
   const [difficulty, setDifficulty] = useState<Difficulty>("normal");
+  const [playerName, setPlayerName] = useState("");
 
   if (!isValidGame(game)) {
     return (
@@ -38,6 +38,13 @@ export default function ModePage({
   }
 
   const config = GAMES[game];
+  const canStart =
+    mode !== "friend" || playerName.trim().length > 0;
+
+  const startHref =
+    mode === "friend"
+      ? `/play/${game}/room/_create?name=${encodeURIComponent(playerName.trim())}`
+      : `/play/${game}/room/DUMMY-CODE`;
 
   return (
     <div className="flex" style={{ minHeight: "calc(100vh - 60px)" }}>
@@ -70,19 +77,43 @@ export default function ModePage({
           ))}
         </div>
 
-        {mode === "friend" && <InviteSection />}
+        {mode === "friend" && (
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>닉네임</div>
+            <input
+              className="input"
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              placeholder="이름을 입력하세요"
+              maxLength={20}
+              style={{ fontSize: 13, maxWidth: 300 }}
+            />
+          </div>
+        )}
+
         {mode === "ai" && (
           <DifficultyChips value={difficulty} onChange={setDifficulty} />
         )}
 
         <div style={{ marginTop: 32, maxWidth: 480 }}>
-          <Link
-            href={`/play/${game}/room/DUMMY-CODE`}
-            className="btn primary lg block"
-            style={{ textAlign: "center" }}
-          >
-            대국 시작 →
-          </Link>
+          {canStart ? (
+            <Link
+              href={startHref}
+              className="btn primary lg block"
+              style={{ textAlign: "center" }}
+            >
+              {mode === "friend" ? "방 만들기 →" : "대국 시작 →"}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="btn primary lg block"
+              disabled
+              style={{ textAlign: "center", opacity: 0.5 }}
+            >
+              닉네임을 입력하세요
+            </button>
+          )}
         </div>
       </div>
 

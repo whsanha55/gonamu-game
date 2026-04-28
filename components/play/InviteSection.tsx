@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 
-export function InviteSection() {
-  // TODO: #6 친구 모드 이슈에서 실제 초대 로직으로 교체
+interface InviteSectionProps {
+  code: string;
+}
+
+export function InviteSection({ code }: InviteSectionProps) {
   const [copied, setCopied] = useState(false);
-  const dummyCode = "ABCD-1234";
+
+  const inviteUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/play/janggi/room/${code}`;
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(`https://gonamu.game/play/janggi/room/${dummyCode}`);
+    navigator.clipboard.writeText(inviteUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -20,11 +24,11 @@ export function InviteSection() {
         <input
           className="input mono"
           readOnly
-          value={`gonamu.game/r/${dummyCode}`}
+          value={inviteUrl}
           style={{ flex: 1, fontSize: 13 }}
         />
         <button type="button" className="btn sm" onClick={handleCopy}>
-          {copied ? "복사됨 ✓" : "복사"}
+          {copied ? "복사됨" : "복사"}
         </button>
       </div>
       <div className="muted small" style={{ marginTop: 6 }}>
