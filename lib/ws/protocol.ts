@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Board, Chim, HistoryEntry, Outcome, Side } from "@/lib/janggi/types";
+import type { Board as OmokBoard, Outcome as OmokOutcome, Position as OmokPosition } from "@/lib/omok/types";
 
 const chimSchema = z.enum(["마상상마", "상마마상", "마상마상", "상마상마"]);
 
@@ -9,6 +10,7 @@ const joinSchema = z.object({
   type: z.literal("join"),
   code: z.string().min(1),
   name: z.string().min(1).max(20),
+  game: z.enum(["janggi", "omok"]).optional(),
 });
 
 const moveSchema = z.object({
@@ -59,21 +61,35 @@ export interface PlayerInfo {
   away: boolean;
 }
 
-export interface RoomState {
+interface BaseRoomState {
   code: string;
-  game: "janggi";
   phase: "waiting" | "formation" | "playing" | "ended";
   players: {
     cho: PlayerInfo | null;
     han: PlayerInfo | null;
   };
-  formations: { cho: Chim | null; han: Chim | null };
   spectators: Array<{ name: string }>;
+}
+
+export interface JanggiRoomState extends BaseRoomState {
+  game: "janggi";
+  formations: { cho: Chim | null; han: Chim | null };
   board: Board;
   turn: Side;
   history: HistoryEntry[];
   outcome: Outcome | null;
 }
+
+export interface OmokRoomState extends BaseRoomState {
+  game: "omok";
+  board: OmokBoard;
+  turn: 1 | 2;
+  lastMove: OmokPosition | null;
+  moveCount: number;
+  outcome: OmokOutcome | null;
+}
+
+export type RoomState = JanggiRoomState | OmokRoomState;
 
 const stateMsgSchema = z.object({
   type: z.literal("state"),
@@ -88,7 +104,7 @@ const chatMsgSchema = z.object({
 
 const gameoverMsgSchema = z.object({
   type: z.literal("gameover"),
-  winner: z.enum(["cho", "han", "draw"]),
+  winner: z.enum(["cho", "han", "draw", "black", "white"]),
   reason: z.string(),
 });
 
@@ -126,7 +142,7 @@ export function makeChatMsg(from: string, text: string): ServerMessage {
 }
 
 export function makeGameoverMsg(
-  winner: "cho" | "han" | "draw",
+  winner: "cho" | "han" | "draw" | "black" | "white",
   reason: string,
 ): ServerMessage {
   return { type: "gameover", winner, reason };
