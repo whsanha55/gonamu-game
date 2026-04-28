@@ -7,13 +7,34 @@ import { AdSlot } from "@/components/ui/AdSlot";
 import type { GameId } from "@/lib/games";
 import { GAMES } from "@/lib/games";
 import type { GameState } from "@/lib/janggi/types";
-import { CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
+import { type Chim, type Side, CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
 import { FormationSelector } from "@/components/janggi/FormationSelector";
+import { PieceView } from "@/components/janggi/PieceView";
 import { ChatPanel } from "./ChatPanel";
 import { InviteSection } from "./InviteSection";
 import { useRoomWs } from "@/hooks/use-room-ws";
 import { randomNickname } from "@/lib/random-name";
+
+function chimPieces(chim: Chim, side: Side) {
+  const ch = { 상: "elephant", 마: "horse" } as const;
+  return [0, 1, 2, 3].map((i) => ({
+    type: ch[chim[i] as keyof typeof ch],
+    side,
+  }));
+}
+
+function OpponentFormationPreview({ chim, side }: { chim: Chim; side: Side }) {
+  return (
+    <svg viewBox="-70 -24 140 48" width={100} height={34}>
+      {chimPieces(chim, side).map((p, i) => (
+        <g key={i} transform={`translate(${-52 + i * 34} 0)`}>
+          <PieceView piece={p} variant="preview" />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 interface RoomClientProps {
   game: GameId;
@@ -169,8 +190,24 @@ export function RoomClient({ game, code }: RoomClientProps) {
             </>
           ) : opponentFormation ? (
             <>
-              <div style={{ fontSize: 14 }}>
-                한 포진: <strong>{CHIM_NAMES[opponentFormation]}</strong> ({opponentFormation})
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  padding: "10px 16px",
+                  borderRadius: 8,
+                  border: "1px solid var(--line-2)",
+                  background: "var(--bg-2)",
+                }}
+              >
+                <span style={{ fontSize: 14 }}>
+                  한 포진:
+                </span>
+                <OpponentFormationPreview chim={opponentFormation} side="han" />
+                <span style={{ fontWeight: 600, fontSize: 14 }}>
+                  {CHIM_NAMES[opponentFormation]} ({opponentFormation})
+                </span>
               </div>
               <FormationSelector
                 side="cho"
