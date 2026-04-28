@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useJanggiGame } from "@/hooks/useJanggiGame";
-import type { MultiplayerCallbacks } from "@/hooks/useJanggiGame";
+import type { MultiplayerCallbacks, MyRole } from "@/hooks/useJanggiGame";
 import type { GameState, Outcome } from "@/lib/janggi/types";
 import { BoardLayoutSwitch } from "./BoardLayoutSwitch";
 import { FormationSelector } from "./FormationSelector";
@@ -14,6 +14,7 @@ export interface JanggiBoardGameProps {
   multiplayer?: {
     gameState: GameState | null;
     callbacks: MultiplayerCallbacks;
+    myRole: MyRole;
   };
 }
 
@@ -27,7 +28,11 @@ function outcomeBanner(o: Outcome): string {
 export function JanggiBoardGame({ chatSlot, multiplayer }: JanggiBoardGameProps) {
   const g = useJanggiGame(
     multiplayer
-      ? { externalState: multiplayer.gameState, callbacks: multiplayer.callbacks }
+      ? {
+          externalState: multiplayer.gameState,
+          callbacks: multiplayer.callbacks,
+          myRole: multiplayer.myRole,
+        }
       : undefined,
   );
 

@@ -27,6 +27,8 @@ export interface MultiplayerCallbacks {
   onResign: () => void;
 }
 
+export type MyRole = "cho" | "han" | "spectator" | null;
+
 export interface UseJanggiGameReturn {
   state: GameState | null;
   phase: JanggiPhase;
@@ -45,7 +47,10 @@ const INITIAL_PHASE: JanggiPhase = "formation-first";
 export function useJanggiGame(multiplayer?: {
   externalState: GameState | null;
   callbacks: MultiplayerCallbacks;
+  myRole: MyRole;
 }): UseJanggiGameReturn {
+  // 멀티플레이어에서 내가 둘 차례인지. 싱글플레이는 항상 true.
+  const isPlayer = !multiplayer || multiplayer.myRole === "cho" || multiplayer.myRole === "han";
   const [state, setState] = useState<GameState | null>(null);
   const [phase, setPhase] = useState<JanggiPhase>(INITIAL_PHASE);
   const [pendingFirstChim, setPendingFirstChim] = useState<Chim | null>(null);
@@ -98,6 +103,8 @@ export function useJanggiGame(multiplayer?: {
   const selectSquare = useCallback(
     (sq: Square) => {
       if (!state || state.outcome) return;
+      // 멀티플레이어: 내 차례가 아니거나 관전자면 선택/이동 모두 무시
+      if (multiplayer && (!isPlayer || multiplayer.myRole !== state.turn)) return;
 
       const target = pieceAt(state.board, sq);
 
@@ -137,12 +144,13 @@ export function useJanggiGame(multiplayer?: {
 
       clearSelection();
     },
-    [state, selectedSquare, legalMoves, clearSelection, multiplayer],
+    [state, selectedSquare, legalMoves, clearSelection, multiplayer, isPlayer],
   );
 
   const resignCurrent = useCallback(() => {
     if (!state || state.outcome) return;
     if (multiplayer) {
+      if (!isPlayer) return;
       multiplayer.callbacks.onResign();
       return;
     }
@@ -150,7 +158,7 @@ export function useJanggiGame(multiplayer?: {
     setState(ended);
     clearSelection();
     setPhase("ended");
-  }, [state, clearSelection, multiplayer]);
+  }, [state, clearSelection, multiplayer, isPlayer]);
 
   const restart = useCallback(() => {
     if (multiplayer) return;

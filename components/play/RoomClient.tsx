@@ -167,6 +167,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
                     onMove: ws.sendMove,
                     onResign: ws.resign,
                   },
+                  myRole: ws.myRole,
                 }
               : undefined
           }
