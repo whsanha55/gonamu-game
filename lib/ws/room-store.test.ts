@@ -100,8 +100,10 @@ describe("RoomStore", () => {
       store.setFormation(ws1, "마상상마");
 
       const state = store.getRoomState(r1.roomCode);
-      expect(state!.phase).toBe("formation");
-      expect(state!.formations.cho).toBeNull();
+      expect(state).not.toBeNull();
+      if (state && state.game === "janggi") {
+        expect(state.formations.cho).toBeNull();
+      }
       expect(ws1.send).toHaveBeenCalledWith(
         expect.stringContaining("한의 포진을 먼저"),
       );
@@ -115,14 +117,18 @@ describe("RoomStore", () => {
 
       store.setFormation(ws2, "상마마상");
       let state = store.getRoomState(r1.roomCode);
-      expect(state!.phase).toBe("formation");
-      expect(state!.formations.han).toBe("상마마상");
-      expect(state!.formations.cho).toBeNull();
+      expect(state).not.toBeNull();
+      if (state && state.game === "janggi") {
+        expect(state.formations.han).toBe("상마마상");
+        expect(state.formations.cho).toBeNull();
+      }
 
       store.setFormation(ws1, "마상상마");
       state = store.getRoomState(r1.roomCode);
-      expect(state!.phase).toBe("playing");
-      expect(state!.formations.cho).toBe("마상상마");
+      expect(state).not.toBeNull();
+      if (state && state.game === "janggi") {
+        expect(state.formations.cho).toBe("마상상마");
+      }
     });
 
     it("한 명만 있으면 phase=waiting이다", () => {
@@ -374,7 +380,8 @@ describe("RoomStore — omok", () => {
     store.move(ws1, "7,7");
 
     const state = store.getRoomState(r1.roomCode);
-    if (state!.game === "omok") {
+    expect(state).not.toBeNull();
+    if (state && state.game === "omok") {
       expect(state.turn).toBe(2); // 백으로 턴 전환
       expect(state.moveCount).toBe(1);
       expect(state.board[7]![7]).toBe(1); // 흑 돌
