@@ -16,7 +16,7 @@ export class ConnectionManager {
 
       switch (msg.type) {
         case "join":
-          this.handleJoin(ws, msg.code, msg.name);
+          this.handleJoin(ws, msg.code, msg.name, msg.game);
           break;
         case "move":
           this.store.move(ws, msg.move);
@@ -48,8 +48,8 @@ export class ConnectionManager {
     });
   }
 
-  private handleJoin(ws: WebSocket, code: string, name: string): void {
-    const result = this.store.joinRoom(code, name, ws);
+  private handleJoin(ws: WebSocket, code: string, name: string, game?: "janggi" | "omok"): void {
+    const result = this.store.joinRoom(code, name, ws, game);
     if (result.error) {
       ws.send(JSON.stringify({ type: "error", message: result.error }));
       ws.close();
