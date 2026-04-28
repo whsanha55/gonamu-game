@@ -1,7 +1,7 @@
 // lib/omok/engine.test.ts
 
 import { describe, expect, it } from "vitest";
-import { cellAt, createBoard, createInitialState, isValidPosition, oppositeStone, SIZE } from "./engine";
+import { cellAt, checkWin, createBoard, createInitialState, isValidPosition, oppositeStone, SIZE } from "./engine";
 import { makeBoard, pos } from "./test-utils";
 
 describe("createBoard", () => {
@@ -67,5 +67,65 @@ describe("oppositeStone", () => {
   it("흑→백, 백→흑", () => {
     expect(oppositeStone(1)).toBe(2);
     expect(oppositeStone(2)).toBe(1);
+  });
+});
+
+describe("checkWin", () => {
+  it("가로 5목 승리", () => {
+    const board = makeBoard(
+      [7, 3, 1], [7, 4, 1], [7, 5, 1], [7, 6, 1], [7, 7, 1],
+    );
+    const result = checkWin(board, pos(7, 5));
+    expect(result).not.toBeNull();
+    expect(result!.winner).toBe(1);
+    expect(result!.positions.length).toBe(5);
+  });
+
+  it("세로 5목 승리", () => {
+    const board = makeBoard(
+      [3, 7, 2], [4, 7, 2], [5, 7, 2], [6, 7, 2], [7, 7, 2],
+    );
+    const result = checkWin(board, pos(5, 7));
+    expect(result).not.toBeNull();
+    expect(result!.winner).toBe(2);
+  });
+
+  it("대각선(↘) 5목 승리", () => {
+    const board = makeBoard(
+      [0, 0, 1], [1, 1, 1], [2, 2, 1], [3, 3, 1], [4, 4, 1],
+    );
+    const result = checkWin(board, pos(2, 2));
+    expect(result).not.toBeNull();
+    expect(result!.winner).toBe(1);
+  });
+
+  it("대각선(↗) 5목 승리", () => {
+    const board = makeBoard(
+      [10, 5, 2], [11, 4, 2], [12, 3, 2], [13, 2, 2], [14, 1, 2],
+    );
+    const result = checkWin(board, pos(12, 3));
+    expect(result).not.toBeNull();
+    expect(result!.winner).toBe(2);
+  });
+
+  it("4개는 승리 아님", () => {
+    const board = makeBoard(
+      [7, 3, 1], [7, 4, 1], [7, 5, 1], [7, 6, 1],
+    );
+    expect(checkWin(board, pos(7, 5))).toBeNull();
+  });
+
+  it("6목 이상도 승리", () => {
+    const board = makeBoard(
+      [7, 2, 1], [7, 3, 1], [7, 4, 1], [7, 5, 1], [7, 6, 1], [7, 7, 1],
+    );
+    const result = checkWin(board, pos(7, 5));
+    expect(result).not.toBeNull();
+    expect(result!.positions.length).toBe(6);
+  });
+
+  it("빈칸에서는 null", () => {
+    const board = createBoard();
+    expect(checkWin(board, pos(7, 7))).toBeNull();
   });
 });
