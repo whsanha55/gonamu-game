@@ -52,6 +52,21 @@ export function RoomClient({ game, code }: RoomClientProps) {
     }
   }, [isCreating, actualName, joined]);
 
+  // RoomState → GameState 변환 (multiplayer prop용). early return 이전에 호출해야 Hook 순서 안정.
+  const janggiState = useMemo<GameState | null>(
+    () =>
+      ws.room
+        ? {
+            setup: DEFAULT_SETUP,
+            board: ws.room.board,
+            turn: ws.room.turn,
+            history: ws.room.history,
+            outcome: ws.room.outcome,
+          }
+        : null,
+    [ws.room],
+  );
+
   // 닉네임 입력 화면 (초대 링크로 접속한 경우)
   if (!isCreating && !joined) {
     return (
@@ -98,21 +113,6 @@ export function RoomClient({ game, code }: RoomClientProps) {
 
   const { room } = ws;
   const isWaiting = room.phase === "waiting";
-
-  // RoomState → GameState 변환 (multiplayer prop용)
-  const janggiState = useMemo<GameState | null>(
-    () =>
-      room
-        ? {
-            setup: DEFAULT_SETUP,
-            board: room.board,
-            turn: room.turn,
-            history: room.history,
-            outcome: room.outcome,
-          }
-        : null,
-    [room],
-  );
 
   return (
     <div
