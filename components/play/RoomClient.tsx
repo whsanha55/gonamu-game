@@ -10,6 +10,7 @@ import type { GameState } from "@/lib/janggi/types";
 import { type Chim, type Side, CHIM_NAMES, DEFAULT_SETUP } from "@/lib/janggi/types";
 import { JanggiBoardGame } from "@/components/janggi/JanggiBoardGame";
 import { OmokBoardGame } from "@/components/omok/OmokBoardGame";
+import { ChessBoardGame } from "@/components/chess/ChessBoardGame";
 import { FormationSelector } from "@/components/janggi/FormationSelector";
 import { PieceView } from "@/components/janggi/PieceView";
 import { ChatPanel } from "./ChatPanel";
@@ -58,7 +59,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
   const ws = useRoomWs(
     joined && !isLocal ? resolvedCode : "",
     joined && !isLocal ? resolvedName : "",
-    game === "omok" ? "omok" : undefined,
+    game === "omok" ? "omok" : game === "chess" ? "chess" : undefined,
   );
 
   // 방 생성 시 실제 코드를 받으면 URL 업데이트 (재마운트 시 자동 참가 유지를 위해 name 쿼리 유지)
@@ -96,7 +97,8 @@ export function RoomClient({ game, code }: RoomClientProps) {
   );
 
   // 로컬 모드 (DUMMY-CODE) — WebSocket 없이 바로 렌더링
-  if (isLocal && game === "omok") {
+  if (isLocal && (game === "omok" || game === "chess")) {
+    const BoardGame = game === "omok" ? OmokBoardGame : ChessBoardGame;
     return (
       <div
         style={{
@@ -130,7 +132,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
           }}
         >
           <div style={{ width: "100%", maxWidth: 600 }}>
-            <OmokBoardGame />
+            <BoardGame />
           </div>
         </div>
       </div>
@@ -300,6 +302,34 @@ export function RoomClient({ game, code }: RoomClientProps) {
                       roomState: ws.room,
                       callbacks: {
                         onMove: (row, col) => ws.sendMove(`${row},${col}`),
+                        onResign: () => ws.resign(),
+                      },
+                      myRole: ws.myRole,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+        </div>
+      ) : game === "chess" ? (
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+          }}
+        >
+          <div style={{ width: "100%", maxWidth: 600 }}>
+            <ChessBoardGame
+              chatSlot={<ChatPanel />}
+              multiplayer={
+                ws.room && ws.room.game === "chess"
+                  ? {
+                      roomState: ws.room,
+                      callbacks: {
+                        onMove: (from, to) => ws.sendMove(`${from}${to}`),
                         onResign: () => ws.resign(),
                       },
                       myRole: ws.myRole,

@@ -23,7 +23,7 @@ export interface UseRoomWsReturn {
   resign: () => void;
 }
 
-export function useRoomWs(code: string, name: string, game?: "janggi" | "omok"): UseRoomWsReturn {
+export function useRoomWs(code: string, name: string, game?: "janggi" | "omok" | "chess"): UseRoomWsReturn {
   const wsRef = useRef<WebSocket | null>(null);
   const pingRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [room, setRoom] = useState<RoomState | null>(null);
