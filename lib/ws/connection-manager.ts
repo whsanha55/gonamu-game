@@ -48,7 +48,7 @@ export class ConnectionManager {
     });
   }
 
-  private handleJoin(ws: WebSocket, code: string, name: string, game?: "janggi" | "omok"): void {
+  private handleJoin(ws: WebSocket, code: string, name: string, game?: "janggi" | "omok" | "chess"): void {
     const result = this.store.joinRoom(code, name, ws, game);
     if (result.error) {
       ws.send(JSON.stringify({ type: "error", message: result.error }));
