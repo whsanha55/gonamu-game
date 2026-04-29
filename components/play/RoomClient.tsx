@@ -97,8 +97,36 @@ export function RoomClient({ game, code }: RoomClientProps) {
   );
 
   // 로컬 모드 (DUMMY-CODE) — WebSocket 없이 바로 렌더링
-  if (isLocal && (game === "omok" || game === "chess")) {
-    const BoardGame = game === "omok" ? OmokBoardGame : ChessBoardGame;
+  if (isLocal && game === "chess") {
+    return (
+      <div
+        style={{
+          height: "calc(100vh - 60px)",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          className="row"
+          style={{
+            padding: "8px 20px",
+            borderBottom: "1px solid var(--line-2)",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div className="row gap-8">
+            <Chip>{config.name}</Chip>
+            <Chip variant="default">로컬</Chip>
+          </div>
+        </div>
+        <AdSlot label="Ad · Leaderboard" w="100%" h={60} />
+        <ChessBoardGame />
+      </div>
+    );
+  }
+
+  if (isLocal && game === "omok") {
     return (
       <div
         style={{
@@ -132,7 +160,7 @@ export function RoomClient({ game, code }: RoomClientProps) {
           }}
         >
           <div style={{ width: "100%", maxWidth: 600 }}>
-            <BoardGame />
+            <OmokBoardGame />
           </div>
         </div>
       </div>
@@ -312,33 +340,21 @@ export function RoomClient({ game, code }: RoomClientProps) {
           </div>
         </div>
       ) : game === "chess" ? (
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-        >
-          <div style={{ width: "100%", maxWidth: 600 }}>
-            <ChessBoardGame
-              chatSlot={<ChatPanel />}
-              multiplayer={
-                ws.room && ws.room.game === "chess"
-                  ? {
-                      roomState: ws.room,
-                      callbacks: {
-                        onMove: (from, to) => ws.sendMove(`${from}${to}`),
-                        onResign: () => ws.resign(),
-                      },
-                      myRole: ws.myRole,
-                    }
-                  : undefined
-              }
-            />
-          </div>
-        </div>
+        <ChessBoardGame
+          chatSlot={<ChatPanel />}
+          multiplayer={
+            ws.room && ws.room.game === "chess"
+              ? {
+                  roomState: ws.room,
+                  callbacks: {
+                    onMove: (from, to) => ws.sendMove(`${from}${to}`),
+                    onResign: () => ws.resign(),
+                  },
+                  myRole: ws.myRole,
+                }
+              : undefined
+          }
+        />
       ) : (
         <div className="janggi-room-body">
           <main className="janggi-room-main">
