@@ -1,35 +1,30 @@
-// lib/chess/types.ts
-
-export type Side = "w" | "b"; // w=white, b=black
+export type Side = "w" | "b";
 
 export type PieceType = "p" | "n" | "b" | "r" | "q" | "k";
 
-export type Piece = Readonly<{ type: PieceType; side: Side }>;
+export type Piece = Readonly<{ side: Side; type: PieceType }>;
 
-export type Square = string; // standard algebraic notation: "a1", "h8", etc.
+export type Square = string;
 
-export type Move = Readonly<{
+export type Position = Readonly<{ row: number; col: number }>;
+
+export type ChessMove = Readonly<{
   from: Square;
   to: Square;
-  promotion?: PieceType;
+  promotion?: "q" | "r" | "b" | "n";
 }>;
 
-export type HistoryEntry = Readonly<{
-  move: Move;
-  fen: string;
+export type Outcome = Readonly<{
+  winner: Side | "draw";
+  reason: "checkmate" | "stalemate" | "insufficient" | "threefold" | "fifty-move" | "resign";
 }>;
-
-export type Outcome =
-  | Readonly<{ kind: "checkmate"; winner: Side }>
-  | Readonly<{ kind: "stalemate" }>
-  | Readonly<{ kind: "threefold_repetition" }>
-  | Readonly<{ kind: "fifty_move_rule" }>
-  | Readonly<{ kind: "insufficient_material" }>
-  | Readonly<{ kind: "resign"; winner: Side }>;
 
 export type GameState = Readonly<{
   fen: string;
+  board: ReadonlyArray<ReadonlyArray<Piece | null>>;
   turn: Side;
-  history: ReadonlyArray<HistoryEntry>;
+  lastMove: ChessMove | null;
+  inCheck: boolean;
+  history: readonly ChessMove[];
   outcome: Outcome | null;
 }>;
