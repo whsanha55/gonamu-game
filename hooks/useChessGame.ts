@@ -18,6 +18,7 @@ export interface ChessMultiplayer {
   roomState: ChessRoomState | null;
   callbacks: ChessMultiplayerCallbacks;
   myRole: "cho" | "han" | "spectator" | null;
+  mySide?: Side;
 }
 
 export interface UseChessGameReturn {
@@ -42,9 +43,10 @@ export function useChessGame(multiplayer?: ChessMultiplayer): UseChessGameReturn
   }, [multiplayer?.roomState]);
 
   const mySide: Side | null = useMemo(() => {
+    if (multiplayer?.mySide) return multiplayer.mySide;
     if (!multiplayer?.myRole || multiplayer.myRole === "spectator") return null;
     return multiplayer.myRole === "cho" ? "w" : "b";
-  }, [multiplayer?.myRole]);
+  }, [multiplayer?.mySide, multiplayer?.myRole]);
 
   const legalMoves: readonly string[] = useMemo(() => {
     if (!selectedSquare) return [];

@@ -35,6 +35,7 @@ export interface ChessBoardSvgProps {
   selectedSquare: string | null; // "e4" format
   legalMoves: readonly string[]; // destination squares
   disabled?: boolean;
+  flipped?: boolean;
   onCellClick: (row: number, col: number) => void;
 }
 
@@ -64,6 +65,7 @@ export function ChessBoardSvg({
   selectedSquare,
   legalMoves,
   disabled = false,
+  flipped = false,
   onCellClick,
 }: ChessBoardSvgProps) {
   const legalMovesSet = new Set(legalMoves);
@@ -93,10 +95,12 @@ export function ChessBoardSvg({
     const x = (e.clientX - rect.left) * scaleX;
     const y = (e.clientY - rect.top) * scaleY;
 
-    // SVG 좌표계: y=0이 상단이지만 체스에서 row 0은 하단(백색 기물)
-    // SVG y좌표에서 row를 계산하려면 (VIEWBOX_SIZE - y - 1) / CELL
-    const col = Math.floor(x / CELL);
-    const row = Math.floor((VIEWBOX_SIZE - y - 1) / CELL);
+    const row = flipped
+      ? Math.floor(y / CELL)
+      : Math.floor((VIEWBOX_SIZE - y - 1) / CELL);
+    const col = flipped
+      ? BOARD_SIZE - 1 - Math.floor(x / CELL)
+      : Math.floor(x / CELL);
 
     if (col >= 0 && col < BOARD_SIZE && row >= 0 && row < BOARD_SIZE) {
       onCellClick(row, col);
@@ -128,10 +132,12 @@ export function ChessBoardSvg({
       {/* 체스보드 셀 (체크무늬) */}
       {Array.from({ length: BOARD_SIZE }).map((_, row) =>
         Array.from({ length: BOARD_SIZE }).map((_, col) => {
-          // SVG 좌표계: row 0(백색 랭크 1)은 하단에 위치
-          // SVG y좌표: (7 - row) * CELL
-          const svgY = (BOARD_SIZE - 1 - row) * CELL;
-          const svgX = col * CELL;
+          const svgY = flipped
+            ? row * CELL
+            : (BOARD_SIZE - 1 - row) * CELL;
+          const svgX = flipped
+            ? (BOARD_SIZE - 1 - col) * CELL
+            : col * CELL;
           const isDark = (row + col) % 2 === 1;
           const square = positionToSquare(row, col);
 

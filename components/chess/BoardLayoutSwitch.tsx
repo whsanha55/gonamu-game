@@ -13,6 +13,7 @@ export interface BoardLayoutSwitchProps {
   onResign: () => void;
   onRestart: () => void;
   perspective?: Side;
+  mySide?: Side;
 }
 
 export function BoardLayoutSwitch({
@@ -23,6 +24,7 @@ export function BoardLayoutSwitch({
   onResign,
   onRestart,
   perspective,
+  mySide,
 }: BoardLayoutSwitchProps) {
   const { effective } = useBoardMode();
 
@@ -47,6 +49,7 @@ export function BoardLayoutSwitch({
       onResign={onResign}
       onRestart={onRestart}
       perspective={perspective}
+      mySide={mySide}
     />
   );
 }

@@ -29,6 +29,11 @@ const formationSchema = z.object({
   chim: chimSchema,
 });
 
+const chooseColorSchema = z.object({
+  type: z.literal("choose-color"),
+  color: z.enum(["w", "b"]),
+});
+
 const resignSchema = z.object({ type: z.literal("resign") });
 const awaySchema = z.object({ type: z.literal("away") });
 const pingSchema = z.object({ type: z.literal("ping") });
@@ -38,6 +43,7 @@ const clientMessageSchema = z.discriminatedUnion("type", [
   moveSchema,
   chatSchema,
   formationSchema,
+  chooseColorSchema,
   resignSchema,
   awaySchema,
   pingSchema,
@@ -64,7 +70,7 @@ export interface PlayerInfo {
 
 interface BaseRoomState {
   code: string;
-  phase: "waiting" | "formation" | "playing" | "ended";
+  phase: "waiting" | "formation" | "color-select" | "playing" | "ended";
   players: {
     cho: PlayerInfo | null;
     han: PlayerInfo | null;
@@ -99,6 +105,7 @@ export interface ChessRoomState extends BaseRoomState {
   inCheck: boolean;
   history: readonly ChessMove[];
   outcome: ChessOutcome | null;
+  colorChoice: { cho: ChessSide | null; han: ChessSide | null };
 }
 
 export type RoomState = JanggiRoomState | OmokRoomState | ChessRoomState;

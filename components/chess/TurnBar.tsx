@@ -3,13 +3,6 @@
 import type { GameState, Outcome, Side } from "@/lib/chess/types";
 import { CAPTURE_ORDER, capturedBy } from "@/lib/chess/captures";
 import { PIECE_UNICODE } from "./PieceView";
-import { useBoardMode } from "@/hooks/useBoardMode";
-
-export interface TurnBarProps {
-  state: GameState;
-  onResign: () => void;
-  onRestart: () => void;
-}
 
 function reasonLabel(reason: string): string {
   switch (reason) {
@@ -80,9 +73,24 @@ function Captures({ state, capturer }: CapturesProps) {
   );
 }
 
-export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
-  const { rotationOn, toggleRotation } = useBoardMode();
+export interface TurnBarProps {
+  state: GameState;
+  onResign: () => void;
+  onRestart: () => void;
+  mySide?: Side;
+}
+
+export function TurnBar({ state, onResign, onRestart, mySide }: TurnBarProps) {
   const ended = state.outcome !== null;
+  const isMyTurn = mySide ? state.turn === mySide : undefined;
+
+  const turnLabel = (() => {
+    if (state.outcome) return outcomeText(state.outcome);
+    if (mySide) {
+      return isMyTurn ? "내 차례" : "상대 차례";
+    }
+    return `${sideLabel(state.turn)} 차례`;
+  })();
 
   return (
     <div
@@ -102,10 +110,13 @@ export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <div style={{ fontWeight: 600 }}>
-          {state.outcome
-            ? outcomeText(state.outcome)
-            : `${sideLabel(state.turn)} 차례`}
+          {turnLabel}
         </div>
+        {mySide && !ended && (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, background: mySide === "w" ? "#f0f0f0" : "#1a1a2e", color: mySide === "w" ? "#333" : "#fff", border: mySide === "w" ? "1px solid #888" : undefined, fontWeight: 600, fontSize: 12 }}>
+            {sideLabel(mySide)}
+          </span>
+        )}
         {state.inCheck && !state.outcome && (
           <span style={{ fontSize: 13, fontWeight: 600, color: "var(--color-accent, #e74c3c)" }}>
             체크!
@@ -115,39 +126,6 @@ export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
         <Captures state={state} capturer="b" />
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button
-          type="button"
-          onClick={toggleRotation}
-          aria-pressed={rotationOn ? "true" : "false"}
-          aria-label={
-            rotationOn
-              ? "보드 회전 끄기"
-              : "보드 회전 켜기"
-          }
-          title={
-            rotationOn
-              ? "차례마다 보드를 자기 시점으로 자동 회전합니다."
-              : "보드 회전이 꺼져 있습니다."
-          }
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 4,
-            background: "none",
-            border: "1px solid",
-            borderColor: rotationOn ? "var(--ink)" : "var(--line)",
-            borderRadius: 6,
-            padding: "4px 8px",
-            cursor: "pointer",
-            fontSize: 13,
-            lineHeight: 1,
-            color: rotationOn ? "var(--ink)" : "var(--ink-3)",
-            opacity: rotationOn ? 1 : 0.55,
-          }}
-        >
-          <span aria-hidden style={{ fontSize: 14 }}>↻</span>
-          <span>회전</span>
-        </button>
         {ended ? (
           <button
             type="button"
@@ -162,7 +140,7 @@ export function TurnBar({ state, onResign, onRestart }: TurnBarProps) {
             type="button"
             className="btn sm ghost"
             onClick={onResign}
-            title={`${sideLabel(state.turn)} 측이 대국을 포기합니다`}
+            title="대국을 포기합니다"
           >
             기권
           </button>

@@ -46,6 +46,7 @@ interface ServerRoom {
   /** 양쪽 모두 입장 후 포진 선택 단계. 양쪽 chim이 차면 newGame()으로 게임 시작. */
   formationStarted: boolean;
   formations: { cho: Chim | null; han: Chim | null };
+  colorChoice: { cho: "w" | "b" | null; han: "w" | "b" | null };
   players: { cho: ServerPlayer | null; han: ServerPlayer | null };
   spectators: ServerPlayer[];
   lastActivity: number;
@@ -111,10 +112,17 @@ function serializeRoom(room: ServerRoom): RoomState {
 
   if (room.game === "chess") {
     const gs = room.chessState!;
+    const chessPhase: "waiting" | "color-select" | "playing" | "ended" = room.ended
+      ? "ended"
+      : !bothPlayersJoined
+        ? "waiting"
+        : room.colorChoice.cho !== null && room.colorChoice.han !== null
+          ? "playing"
+          : "color-select";
     return {
       code: room.code,
       game: "chess",
-      phase: room.ended ? "ended" : !bothPlayersJoined ? "waiting" : "playing",
+      phase: chessPhase,
       players: {
         cho: toPlayerInfo(room.players.cho),
         han: toPlayerInfo(room.players.han),
@@ -127,6 +135,7 @@ function serializeRoom(room: ServerRoom): RoomState {
       inCheck: gs.inCheck,
       history: gs.history,
       outcome: gs.outcome,
+      colorChoice: { cho: room.colorChoice.cho, han: room.colorChoice.han },
     };
   }
 
@@ -235,6 +244,7 @@ export class RoomStore {
       chessState: game === "chess" ? chessCreateInitialState() : null,
       formationStarted: false,
       formations: { cho: null, han: null },
+      colorChoice: { cho: null, han: null },
       players: { cho: { name, ws, away: false }, han: null },
       spectators: [],
       lastActivity: Date.now(),
@@ -276,6 +286,33 @@ export class RoomStore {
       });
       room.formationStarted = true;
     }
+
+    this.broadcastRoom(room);
+  }
+
+  chooseColor(ws: any, color: "w" | "b"): void {
+    const conn = this.connections.get(ws);
+    if (!conn || conn.role === "spectator") return;
+    const room = this.rooms.get(conn.code);
+    if (!room || room.ended) return;
+    if (room.game !== "chess") return;
+    if (!room.players.cho || !room.players.han) return;
+    if (room.colorChoice.cho !== null && room.colorChoice.han !== null) return;
+
+    const side = conn.role as "cho" | "han";
+    if (room.colorChoice[side] !== null) return;
+
+    const otherSide = side === "cho" ? "han" : "cho";
+    const otherColor: "w" | "b" = color === "w" ? "b" : "w";
+
+    if (room.colorChoice[otherSide] === color) {
+      this.send(ws, makeErrorMsg("상대가 이미 선택한 색상입니다"));
+      return;
+    }
+
+    room.colorChoice[side] = color;
+    room.colorChoice[otherSide] = otherColor;
+    room.lastActivity = Date.now();
 
     this.broadcastRoom(room);
   }
@@ -376,9 +413,11 @@ export class RoomStore {
       room.ended = true;
       room.endedAt = Date.now();
       room.lastActivity = Date.now();
-      const winner = side === "cho" ? "black" as const : "white" as const;
+      const loserColor = room.colorChoice[side as "cho" | "han"];
+      const winnerSide: "w" | "b" = loserColor === "w" ? "b" : "w";
+      room.chessState = { ...room.chessState!, outcome: { winner: winnerSide, reason: "resign" } };
       this.broadcastRoom(room);
-      this.broadcastRoom(room, undefined, makeGameoverMsg(winner, "기권"));
+      this.broadcastRoom(room, undefined, makeGameoverMsg(winnerSide === "w" ? "white" : "black", "기권"));
       return;
     }
 
@@ -422,11 +461,13 @@ export class RoomStore {
     const timer = setTimeout(() => {
       if (player.away && !room.ended) {
         if (room.game === "chess") {
-          const winner = side === "cho" ? "black" : "white";
+          const loserColor = room.colorChoice[side as "cho" | "han"];
+          const winnerSide: "w" | "b" = loserColor === "w" ? "b" : "w";
+          room.chessState = { ...room.chessState!, outcome: { winner: winnerSide, reason: "resign" } };
           room.ended = true;
           room.endedAt = Date.now();
           this.broadcastRoom(room);
-          this.broadcastRoom(room, undefined, makeGameoverMsg(winner as "black" | "white", "자리비움"));
+          this.broadcastRoom(room, undefined, makeGameoverMsg(winnerSide === "w" ? "white" : "black", "자리비움"));
         } else {
           room.gameState = resignGame(room.gameState, side);
           room.ended = true;
@@ -498,11 +539,13 @@ export class RoomStore {
         const p = room.players[side];
         if (p && !p.ws && !room.ended) {
           if (room.game === "chess") {
-            const winner = side === "cho" ? "black" : "white";
+            const loserColor = room.colorChoice[side as "cho" | "han"];
+            const winnerSide: "w" | "b" = loserColor === "w" ? "b" : "w";
+            room.chessState = { ...room.chessState!, outcome: { winner: winnerSide, reason: "resign" } };
             room.ended = true;
             room.endedAt = Date.now();
             this.broadcastRoom(room);
-            this.broadcastRoom(room, undefined, makeGameoverMsg(winner as "black" | "white", "연결 끊김"));
+            this.broadcastRoom(room, undefined, makeGameoverMsg(winnerSide === "w" ? "white" : "black", "연결 끊김"));
           } else {
             room.gameState = resignGame(room.gameState, side);
             room.ended = true;
@@ -626,8 +669,11 @@ export class RoomStore {
   private chessMove(room: ServerRoom, side: "cho" | "han", moveStr: string, ws: any): void {
     const gs = room.chessState!;
 
-    // Chess: cho = white, han = black
-    const currentSide: "w" | "b" = side === "cho" ? "w" : "b";
+    if (room.colorChoice.cho === null || room.colorChoice.han === null) {
+      this.send(ws, makeErrorMsg("색상 선택이 완료되지 않았습니다"));
+      return;
+    }
+    const currentSide = room.colorChoice[side]!;
 
     if (gs.outcome !== null) {
       this.send(ws, makeErrorMsg("이미 종료된 게임입니다"));

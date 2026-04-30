@@ -20,6 +20,7 @@ export interface UseRoomWsReturn {
   sendMove: (move: string) => void;
   sendChat: (text: string) => void;
   sendFormation: (chim: Chim) => void;
+  sendChooseColor: (color: "w" | "b") => void;
   resign: () => void;
 }
 
@@ -49,6 +50,11 @@ export function useRoomWs(code: string, name: string, game?: "janggi" | "omok" |
 
   const sendFormation = useCallback(
     (chim: Chim) => send({ type: "formation", chim }),
+    [send],
+  );
+
+  const sendChooseColor = useCallback(
+    (color: "w" | "b") => send({ type: "choose-color", color }),
     [send],
   );
 
@@ -128,5 +134,5 @@ export function useRoomWs(code: string, name: string, game?: "janggi" | "omok" |
     };
   }, [code, name, game]);
 
-  return { room, messages, connected, myRole, sendMove, sendChat, sendFormation, resign };
+  return { room, messages, connected, myRole, sendMove, sendChat, sendFormation, sendChooseColor, resign };
 }

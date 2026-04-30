@@ -24,6 +24,9 @@ export class ConnectionManager {
         case "formation":
           this.store.setFormation(ws, msg.chim);
           break;
+        case "choose-color":
+          this.store.chooseColor(ws, msg.color);
+          break;
         case "chat":
           this.store.chat(ws, msg.text);
           break;

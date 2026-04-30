@@ -33,9 +33,10 @@ export function ChessBoardGame({ chatSlot, multiplayer }: ChessBoardGameProps) {
       : `${state.outcome.winner === "w" ? "백" : "흑"} 승리! (${reasonText(state.outcome.reason)})`
     : null;
 
-  const perspective = multiplayer?.myRole && multiplayer.myRole !== "spectator"
-    ? multiplayer.myRole === "cho" ? "w" : "b"
-    : undefined;
+  const mySide = multiplayer?.mySide
+    ?? (multiplayer?.myRole && multiplayer.myRole !== "spectator"
+      ? multiplayer.myRole === "cho" ? "w" as const : "b" as const
+      : undefined);
 
   return (
     <div className="chess-room-body">
@@ -70,7 +71,8 @@ export function ChessBoardGame({ chatSlot, multiplayer }: ChessBoardGameProps) {
           onCellClick={handleCellClick}
           onResign={() => multiplayer?.callbacks.onResign()}
           onRestart={reset}
-          perspective={perspective}
+          perspective={mySide}
+          mySide={mySide}
         />
       </main>
       <aside className="chess-room-aside">

@@ -1,6 +1,5 @@
 "use client";
 
-import { useBoardMode } from "@/hooks/useBoardMode";
 import type { GameState, Side, ChessMove } from "@/lib/chess/types";
 import { ChessBoardSvg } from "./ChessBoardSvg";
 import { TurnBar } from "./TurnBar";
@@ -13,6 +12,7 @@ export interface RotatingBoardLayoutProps {
   onResign: () => void;
   onRestart: () => void;
   perspective?: Side;
+  mySide?: Side;
 }
 
 export function RotatingBoardLayout({
@@ -23,12 +23,9 @@ export function RotatingBoardLayout({
   onResign,
   onRestart,
   perspective,
+  mySide,
 }: RotatingBoardLayoutProps) {
-  const { rotationOn } = useBoardMode();
-  const shouldRotate = perspective
-    ? perspective === "b"
-    : rotationOn && state.turn === "b";
-  const animate = perspective ? false : rotationOn;
+  const flipped = perspective === "b";
   const disabled = state.outcome !== null;
 
   return (
@@ -50,8 +47,6 @@ export function RotatingBoardLayout({
             aspectRatio: "1 / 1",
             height: "100%",
             maxWidth: "100%",
-            transform: shouldRotate ? "rotate(180deg)" : undefined,
-            transition: animate ? "transform 0.3s" : undefined,
           }}
         >
           <ChessBoardSvg
@@ -62,11 +57,12 @@ export function RotatingBoardLayout({
             selectedSquare={selectedSquare}
             legalMoves={legalMoves}
             disabled={disabled}
+            flipped={flipped}
             onCellClick={onCellClick}
           />
         </div>
       </div>
-      <TurnBar state={state} onResign={onResign} onRestart={onRestart} />
+      <TurnBar state={state} onResign={onResign} onRestart={onRestart} mySide={mySide} />
     </div>
   );
 }

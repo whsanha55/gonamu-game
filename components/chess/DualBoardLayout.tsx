@@ -37,11 +37,7 @@ function SidePanel({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <PlayerBar state={state} side={viewpoint} onResign={onResign} />
-      <div
-        style={{
-          transform: shouldRotate ? "rotate(180deg)" : undefined,
-        }}
-      >
+      <div>
         <ChessBoardSvg
           board={state.board}
           turn={state.turn}
@@ -50,6 +46,7 @@ function SidePanel({
           selectedSquare={viewSelected}
           legalMoves={viewLegalMoves}
           disabled={disabled}
+          flipped={shouldRotate}
           onCellClick={onCellClick}
         />
       </div>
