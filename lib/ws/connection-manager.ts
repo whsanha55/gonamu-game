@@ -24,6 +24,9 @@ export class ConnectionManager {
         case "formation":
           this.store.setFormation(ws, msg.chim);
           break;
+        case "choose-color":
+          this.store.chooseColor(ws, msg.color);
+          break;
         case "chat":
           this.store.chat(ws, msg.text);
           break;
@@ -48,7 +51,7 @@ export class ConnectionManager {
     });
   }
 
-  private handleJoin(ws: WebSocket, code: string, name: string, game?: "janggi" | "omok"): void {
+  private handleJoin(ws: WebSocket, code: string, name: string, game?: "janggi" | "omok" | "chess"): void {
     const result = this.store.joinRoom(code, name, ws, game);
     if (result.error) {
       ws.send(JSON.stringify({ type: "error", message: result.error }));

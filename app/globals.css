@@ -326,21 +326,65 @@ body {
 }
 
 @media (max-width: 639.9px) {
-  .janggi-room-body {
+  .janggi-room-body,
+  .chess-room-body {
     flex-direction: column;
   }
-  .janggi-room-aside {
+  .janggi-room-aside,
+  .chess-room-aside {
     width: 100%;
     border-left: none;
     border-top: 1px solid var(--line-2);
     max-height: 45vh;
     flex-shrink: 0;
   }
-  .janggi-room-aside-movelist {
+  .janggi-room-aside-movelist,
+  .chess-room-aside-movelist {
     max-height: 140px;
     flex: 0 0 auto;
   }
-  .janggi-room-aside-chat {
+  .janggi-room-aside-chat,
+  .chess-room-aside-chat {
     flex: 1 1 auto;
   }
+}
+
+.chess-room-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.chess-room-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.chess-room-aside {
+  width: 320px;
+  border-left: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.chess-room-aside-movelist {
+  flex: 1 1 50%;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.chess-room-aside-chat {
+  flex: 1 1 50%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }

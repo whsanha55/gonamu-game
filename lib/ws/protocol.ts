@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Board, Chim, HistoryEntry, Outcome, Side } from "@/lib/janggi/types";
 import type { Board as OmokBoard, Outcome as OmokOutcome, Position as OmokPosition } from "@/lib/omok/types";
+import type { GameState as ChessGameState, ChessMove, Outcome as ChessOutcome, Piece, Side as ChessSide } from "@/lib/chess/types";
 
 const chimSchema = z.enum(["마상상마", "상마마상", "마상마상", "상마상마"]);
 
@@ -10,7 +11,7 @@ const joinSchema = z.object({
   type: z.literal("join"),
   code: z.string().min(1),
   name: z.string().min(1).max(20),
-  game: z.enum(["janggi", "omok"]).optional(),
+  game: z.enum(["janggi", "omok", "chess"]).optional(),
 });
 
 const moveSchema = z.object({
@@ -28,6 +29,11 @@ const formationSchema = z.object({
   chim: chimSchema,
 });
 
+const chooseColorSchema = z.object({
+  type: z.literal("choose-color"),
+  color: z.enum(["w", "b"]),
+});
+
 const resignSchema = z.object({ type: z.literal("resign") });
 const awaySchema = z.object({ type: z.literal("away") });
 const pingSchema = z.object({ type: z.literal("ping") });
@@ -37,6 +43,7 @@ const clientMessageSchema = z.discriminatedUnion("type", [
   moveSchema,
   chatSchema,
   formationSchema,
+  chooseColorSchema,
   resignSchema,
   awaySchema,
   pingSchema,
@@ -63,7 +70,7 @@ export interface PlayerInfo {
 
 interface BaseRoomState {
   code: string;
-  phase: "waiting" | "formation" | "playing" | "ended";
+  phase: "waiting" | "formation" | "color-select" | "playing" | "ended";
   players: {
     cho: PlayerInfo | null;
     han: PlayerInfo | null;
@@ -89,7 +96,19 @@ export interface OmokRoomState extends BaseRoomState {
   outcome: OmokOutcome | null;
 }
 
-export type RoomState = JanggiRoomState | OmokRoomState;
+export interface ChessRoomState extends BaseRoomState {
+  game: "chess";
+  fen: string;
+  board: ReadonlyArray<ReadonlyArray<Piece | null>>;
+  turn: ChessSide;
+  lastMove: ChessMove | null;
+  inCheck: boolean;
+  history: readonly ChessMove[];
+  outcome: ChessOutcome | null;
+  colorChoice: { cho: ChessSide | null; han: ChessSide | null };
+}
+
+export type RoomState = JanggiRoomState | OmokRoomState | ChessRoomState;
 
 const stateMsgSchema = z.object({
   type: z.literal("state"),
